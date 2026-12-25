@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>الشقة 3D as built</title>
+<meta name="claude:search" content="Interactive 3D as-built model of an apartment in Arabic, room by room, built up wall by wall from spoken measurements and photos. A person turns, zooms and views each wall with its dimensions, mouldings, air conditioner and lit gypsum ceiling. Taupe walls, ivory mouldings, dark header. Also known as: 3D room model, مجسم الشقة, as-built 3D.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;700&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+:root{color-scheme:light}
+body{margin:0;display:flex;flex-direction:column;background:#f4efe7;color:#1f1a17;font:16px/1.5 "Readex Pro",Tahoma,sans-serif;overflow:hidden}
+header{background:#1f1a17;color:#fff;padding:10px 16px;display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline}
+h1{font-size:20px;margin:0}header p{margin:0;font-size:15px;color:#e2d6c3}
+main{flex:1;position:relative;min-height:0;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#lab{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#lab span{position:absolute;left:0;top:0;white-space:nowrap;font-size:14px;padding:2px 8px;border-radius:6px;background:#fff;color:#1f1a17}
+#lab .m{background:#b3261e;color:#fff;font-weight:700;font-size:15px}
+#lab .e{background:#ffe2a8;color:#3b2a00}
+nav{display:flex;flex-wrap:wrap;gap:8px;padding:10px 16px;background:#1f1a17}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border:0;border-radius:8px;background:#3a322c;color:#fff;cursor:pointer}
+button[aria-pressed=true]{background:#e2d6c3;color:#1f1a17}
+:focus-visible{outline:3px solid #ffb020;outline-offset:1px}
+#rooms{padding-bottom:0}#rooms button[aria-pressed=true]{background:#b3261e;color:#fff}[hidden]{display:none!important}
+#note{margin:0;padding:8px 16px;font-size:14px;background:#efe6d6}
+</style>
+</head>
+<body>
+<header><h1 id="ttl"></h1><p id="sub"></p></header>
+<main><canvas id="c" aria-label="مجسم ثلاثي الأبعاد للغرفة"></canvas><div id="lab" dir="rtl"></div></main>
+<p id="note">الأحمر مقاس متاخد من الموقع. الأصفر بعلامة ~ تقديري. السقف وأماكن البراويز والتكييف والسبوتات والمراية والحوض والجرس ومخارج المخزن وتجهيزات الحمام والأثاث تقريبية من الصور.</p>
+<nav id="rooms" aria-label="الأماكن"></nav>
+<nav><button id="vS">المنظر العام</button><span id="ws" style="display:contents"></span><button id="vC">السقف</button><button id="vT">من فوق</button><button id="tM" aria-pressed="true">المقاسات</button><button id="tN" aria-pressed="false">الأسماء</button><button id="tF" aria-pressed="true">الأثاث</button></nav>
+<script>
+{
+/* DATA. Metres. Walls run left to right as seen from inside, each next one starts at the right corner and turns 90° towards the viewer.
+   Items: x = distance from the wall's left corner, y = height above floor. "~" items are estimated from photos. */
+// Every room: at = plan position [x,z] of its first wall's left corner, dir = that wall's direction. Outer room is the origin.
+// Wall: t = finished thickness, default .25 (20 cm block + plaster; measured .25 at the outer room door); part:1 = length not known yet, drawn only as far as it is known.
+const ROOMS=[{name:'الغرفة الخارجية',h:2.88,top:2.95, // h = floor to the gypsum with the spots, top = floor to the ceiling itself, both measured
+ at:[0,0],dir:[1,0],walls:[
+  {name:'حيطة التكييف',len:5.50,items:[
+    {t:'frame',x:.29,y:.88,w:.87,h:1.42},
+    {t:'frame',x:1.47,y:.86,w:2.56,h:1.46},
+    {t:'frame',x:1.72,y:1.08,w:2.06,h:1.02},
+    {t:'frame',x:4.34,y:.88,w:.87,h:1.42},
+    {t:'ac',x:2.75,y:2.40,w:1.0,h:.33,name:'تكييف Gree'},
+    {t:'socket',x:.27,y:.72,w:.085,h:.085},{t:'socket',x:.375,y:.72,w:.085,h:.085,name:'فيش كهربا'}], // measured from the window-wall corner; two sockets, just under the small frame
+   dims:[{x:0,y:.38,w:.27},{x:1.0,y:0,h:.72}],
+   spots:[[.33,.33],[5.17,.33]]},
+  {name:'حيطة الباب',len:3.50,t:.25,items:[
+    {t:'door',x:.26,w:.99,h:2.13,y:0,name:'باب'}, // outer frame 1.13 x 2.20, 0.19 from corner, measured
+    {t:'plate',x:1.365,y:1.35,w:.055,h:.09},
+    {t:'plate',x:1.47,y:1.35,w:.085,h:.085},{t:'plate',x:1.575,y:1.35,w:.085,h:.085},{t:'plate',x:1.68,y:1.35,w:.085,h:.085,red:1},
+    {t:'socket',x:1.785,y:1.35,w:.085,h:.085},{t:'socket',x:1.89,y:1.35,w:.085,h:.085,name:'مفاتيح وفيش'},
+    {t:'socket',x:1.89,y:.93,w:.085,h:.085},{t:'plate',x:1.995,y:.93,w:.085,h:.085}],
+   dims:[{x:.75,y:0,h:2.20},{x:0,y:2.32,w:.19},{x:.19,y:2.32,w:1.13},{x:2.2,y:0,h:.93},{x:2.95,y:0,h:1.35},{x:1.32,y:.88,w:.57},{x:1.32,y:1.52,w:.15}],
+   spots:[]},
+  {name:'حيطة الدولاب',len:5.50,items:[ // no sockets (confirmed on site); mouldings match the AC wall in photos
+    {t:'frame',x:.29,y:.88,w:.87,h:1.42},
+    {t:'frame',x:1.47,y:.86,w:2.56,h:1.46},
+    {t:'frame',x:1.72,y:1.08,w:2.06,h:1.02},
+    {t:'frame',x:4.34,y:.88,w:.87,h:1.42}],
+   spots:[[.33,.33],[5.17,.33]]},
+  {name:'حيطة الشباك',len:3.50,items:[ // length measured; frames "~" estimated from photo
+    {t:'frame',x:.24,y:.88,w:.77,h:1.42},
+    {t:'window',x:1.36,y:1.19,w:.88,h:.88,name:'شباك'}, // outer 1.00 x 1.00, 1.30 from left corner, 1.20 from right, 1.13 above floor, all measured
+    {t:'frame',x:2.47,y:.88,w:.77,h:1.42}],
+   dims:[{x:0,y:2.42,w:1.30},{x:1.30,y:2.42,w:1.00},{x:2.30,y:2.42,w:1.20},{x:1.80,y:1.13,h:1.00},{x:1.80,y:0,h:1.13}],
+   spots:[[1.75,.33]]}
+],
+// Ceiling, all "~" from photos. border = dropped gypsum band, up = recess depth, lip = visible edge.
+// x: two equal hanging X shapes; at = distance of each from the window wall, len along the room, w across, arm = arm end width, notch = notch depth, drop = thickness
+ceil:{border:.63,up:.07,lip:.03,x:{at:[.95,3.40],len:1.15,w:.9,arm:.22,notch:.38,drop:.025}}},
+{name:'الطرقة',yaw:2.45,h:2.88,top:2.95,at:[7.35,1.40],dir:[-1,0],floor:[5.75,7.60,-2.60,1.65],walls:[ // 5.50 + 0.25 wall + 1.60; z 1.40 = 0.19 + 1.13 door + 0.08 to corner
+  {name:'حيطة المخزن',len:1.60,items:[
+    {t:'door',x:.65,w:.69,h:2.13,y:0,name:'باب المخزن'}, // outer 0.83 x 2.20, 0.58 from left corner, 0.19 from right, measured
+    {t:'plate',x:.35,y:1.365,w:.085,h:.085,name:'مفتاح نور'}], // left edge 0.35 from corner, top edge 1.50 below ceiling, measured
+   dims:[{x:0,y:2.32,w:.58},{x:.58,y:2.32,w:.83},{x:1.41,y:2.32,w:.19},{x:.995,y:0,h:2.20},{x:0,y:.95,w:.35},{x:.3925,y:1.45,h:1.50}]},
+  {name:'حيطة باب الغرفة',len:4.00,items:[
+    {t:'door',x:.15,w:.99,h:2.13,y:0,name:'باب الغرفة الخارجية'},
+    {t:'door',x:1.88,w:1.06,h:2.13,y:0,name:'باب الصالة'}, // outer trim 1.20 wide, 0.60 after the outer room door trim, measured; height "~" as the others
+    {t:'skirt',x:1.21,w:.60,y:0,h:.08},
+    {t:'tile',x:3.01,w:.99,y:0,h:1.77}, // tile, mirror and basin mirror and basin "~" from photo; tile 0.99 x 1.77 measured
+    {t:'mirror',x:3.27,w:.55,y:1.07,h:.75,name:'مراية'},
+    {t:'sink',x:3.22,w:.65,y:.78,h:.06,name:'حوض'}],
+   dims:[{x:0,y:2.32,w:.08},{x:.08,y:2.32,w:1.13},{x:1.21,y:2.32,w:.60},{x:1.81,y:2.32,w:1.20},{x:3.01,y:2.32,w:.99},{x:.645,y:0,h:2.20},{x:3.12,y:0,h:1.77}]},
+  {name:'حيطة الحمام',len:1.60,items:[
+    {t:'tile',x:0,w:.57,y:0,h:1.77},
+    {t:'plate',x:.34,y:1.36,w:.085,h:.085,name:'مفتاح نور'}, // left edge 0.34 from corner, bottom edge 1.36 from floor, measured
+    {t:'door',x:.64,w:.72,h:2.13,y:0,name:'باب الحمام'}], // outer trim 0.86 wide, 0.57 from left corner, measured; height "~" as the others
+   dims:[{x:0,y:2.32,w:.57},{x:.57,y:2.32,w:.86},{x:1.43,y:2.32,w:.17},{x:0,y:1.55,w:.34},{x:.3825,y:0,h:1.36}],
+   spots:[[.40,.30],[1.20,.30],[.40,2.0,1],[1.20,2.0],[.40,3.65,1],[1.20,3.65]]}, // third value 1 = lamp is off
+  {name:'حيطة باب الشقة',len:4.00,items:[
+    {t:'steel',x:.86,w:1.16,h:2.20,y:0,name:'باب الشقة'}, // steel door, thin frame, measured outside to outside
+    {t:'panel',x:2.56,w:.35,y:1.30,h:.70,name:'لوحة الكهربا'}, // 0.54 after the door, 1.09 before the store corner, top 0.95 below ceiling, measured
+    {t:'plate',x:2.63,w:.10,y:2.02,h:.17,name:'جرس'}, // about 0.02 above the panel (told on site); size "~" from photo
+    {t:'skirt',x:0,w:.86,y:0,h:.08},{t:'skirt',x:2.02,w:1.98,y:0,h:.08}],
+   dims:[{x:0,y:2.32,w:.86},{x:.86,y:2.32,w:1.16},{x:2.02,y:2.32,w:.54},{x:2.56,y:2.32,w:.35},{x:2.91,y:2.32,w:1.09},{x:1.44,y:0,h:2.20},{x:3.03,y:1.30,h:.70},{x:2.735,y:0,h:1.30}]}
+],
+// "~" from photos: one flat gypsum slab at ceiling height with a recessed gap at the walls; no gap at the bathroom wall
+ceil:{slab:[5.85,7.25,-2.60,1.30],up:.07}},
+{name:'المخزن',yaw:-2.5,h:2.87,at:[7.35,1.65],dir:[0,1],fc:'#eceae5',walls:[ // 1.60 x 1.90 inside, in line with the corridor (door 0.58 from the corner on both faces), measured
+  // wall tile 40 x 25 cm; band heights and all small fittings "~" from photos
+  {name:'الحيطة الشمال',len:1.90,items:[{t:'wtile',x:0,w:1.90},
+    {t:'water',x:.20,y:1.92,w:.06,h:.06},{t:'water',x:.35,y:1.90,w:.06,h:.06,name:'مخارج مية'},
+    {t:'water',x:.65,y:.44,w:.06,h:.06,name:'محبس الغسالة'}],
+   furn:[{t:'washer',x:.05,w:.60,off:.06,d:.55,h:.85,name:'غسالة'}]},
+  {name:'الحيطة اللي في الوش',len:1.60,items:[{t:'wtile',x:0,w:1.60},
+    {t:'hatch',x:.75,y:2.45,w:.18,h:.18,name:'فتحة مقفولة'},
+    {t:'water',x:.925,y:1.09,w:.06,h:.06},{t:'water',x:1.085,y:1.09,w:.06,h:.06,name:'مخارج مية'}],
+   spots:[[.35,.35],[1.25,.35],[.35,1.55],[1.25,1.55]]},
+  {name:'الحيطة اليمين',len:1.90,items:[{t:'wtile',x:0,w:1.90}]},
+  {name:'حيطة الباب',len:1.60,items:[
+    {t:'wtile',x:0,w:.19},{t:'wtile',x:1.02,w:.58},{t:'wtile',x:.19,w:.83,from:2.20},
+    {t:'door',x:.26,w:.69,h:2.13,y:0,name:'باب المخزن'},
+    {t:'plate',x:1.17,y:1.355,w:.085,h:.085},{t:'socket',x:1.275,y:1.355,w:.085,h:.085,name:'مفاتيح وفيشة'},{t:'plate',x:1.38,y:1.355,w:.085,h:.085}], // first one 0.15 from door trim, top edge 1.43 below ceiling, 0.02 gaps, measured; plate size "~"
+   dims:[{x:0,y:2.32,w:.19},{x:.19,y:2.32,w:.83},{x:1.02,y:2.32,w:.58},{x:.605,y:0,h:2.20},{x:1.02,y:1.05,w:.15},{x:1.32,y:1.44,h:1.43}]}
+],
+ceil:{slab:[5.85,7.25,1.75,3.45],up:.10}},
+{name:'الحمام',yaw:.6,h:2.67,at:[5.75,-2.85],dir:[0,-1],fc:'#cfc6b6',walls:[ // 1.60 x 1.79 inside, in line with the corridor (door 0.57 from the corner on both faces), measured
+  // wall tile 60 x 30 cm, fixtures and switches "~" from photos
+  {name:'حيطة السخان',len:1.79,items:[{t:'wtile',b:1,x:0,w:1.79},
+    {t:'heater',x:.05,y:1.93,w:.44,h:.70,name:'السخان'},
+    {t:'water',x:.10,y:1.72,w:.06,h:.06},{t:'water',x:.26,y:1.72,w:.06,h:.06}]},
+  {name:'حيطة الدش',len:1.60,items:[{t:'wtile',b:1,x:0,w:1.60},
+    {t:'shower',x:.29,y:.84,w:.18,h:1.26,name:'الدش'},{t:'wc',x:.81,y:0,w:.37,h:.80,name:'القاعدة'},{t:'water',x:1.21,y:.33,w:.06,h:.06},
+    {t:'drain',x:.69,y:.002,w:.20,h:.004,off:.87,name:'صفاية 20×20'}, // near edges 0.87 from this wall and 0.69 from the heater wall, measured
+    {t:'vent',x:.675,y:2.655,w:.25,h:.012,off:.77}], // extractor 0.25 x 0.25 in the middle of the ceiling, measured
+   spots:[[.35,.35],[1.25,.35],[.35,1.44],[1.25,1.44]]},
+  {name:'حيطة الشباك',len:1.79,items:[{t:'wtile',b:1,x:0,w:1.79},
+    {t:'window',x:.72,y:1.60,w:.50,h:.54,name:'الشباك'}, // outer 0.62 x 0.66, 0.51 from door corner, 0.47 below ceiling, measured
+    {t:'water',x:.15,y:1.33,w:.06,h:.06},{t:'water',x:.45,y:.42,w:.06,h:.06},{t:'spray',x:.84,y:.86,w:.03,h:.17,name:'الشطاف'}],
+   dims:[{x:.66,y:1.40,w:.62},{x:1.28,y:1.40,w:.51},{x:.60,y:1.54,h:.66},{x:.97,y:2.20,h:.47}]},
+  {name:'حيطة الباب',len:1.60,items:[
+    {t:'wtile',b:1,x:0,w:.17},{t:'wtile',b:1,x:1.03,w:.57},{t:'wtile',b:1,x:.17,w:.86,from:2.20},
+    {t:'door',x:.24,w:.72,h:2.13,y:0,name:'باب الحمام'},
+    {t:'plate',x:1.15,y:1.38,w:.085,h:.085},{t:'socket',x:1.255,y:1.38,w:.085,h:.085,name:'مفاتيح وفيشة'},{t:'plate',red:1,x:1.36,y:1.38,w:.085,h:.085}], // first one 0.12 from door trim, bottom edge 1.38, 0.02 gaps, measured
+   dims:[{x:0,y:2.32,w:.17},{x:.17,y:2.32,w:.86},{x:1.03,y:2.32,w:.57},{x:.60,y:0,h:2.20},{x:1.03,y:1.56,w:.12},{x:1.297,y:0,h:1.38}]}
+],
+ceil:{slab:[5.83,7.27,-4.56,-2.93],up:.08}},
+{name:'الصالة',yaw:.62,h:2.88,top:2.95,at:[5.50,-.25],dir:[-1,0],walls:[ // 5.50 x 3.25, measured; backs onto the outer room's AC wall
+  // mouldings, AC, curtain, sockets and all furniture "~" from photos
+  {name:'حيطة المكتبة',len:5.50,items:[
+    {t:'frame',x:.32,y:.88,w:.84,h:1.42},{t:'frame',x:1.45,y:.86,w:2.60,h:1.46},{t:'frame',x:1.68,y:1.08,w:2.14,h:1.02},{t:'frame',x:4.34,y:.88,w:.84,h:1.42},
+    {t:'ac',x:3.40,y:2.38,w:.95,h:.33,name:'تكييف Gree'},{t:'socket',x:5.12,y:.62,w:.085,h:.085},{t:'skirt',x:0,w:5.50,y:0,h:.10}],
+   furn:[{t:'desk',x:.87,w:.73,off:.02,d:.50,h:.75,name:'مكتب'},{t:'shelf',x:1.63,w:1.49,off:.02,d:.39,h:1.49,cols:4,name:'مكتبة'},{t:'tvunit',x:3.12,w:1.49,off:.02,d:.39,h:1.49,name:'مكتبة التلفزيون'}], // both shelves together 2.98 long, 1.63 from the door wall, measured
+   dims:[{x:0,y:2.42,w:1.63},{x:1.63,y:2.42,w:2.98},{x:4.61,y:2.42,w:.89}],
+   spots:[[.35,.33],[2.75,.33],[5.15,.33]]},
+  {name:'حيطة الستارة',len:3.25,items:[
+    {t:'frame',x:.15,y:.88,w:.80,h:1.42},{t:'frame',x:2.30,y:.88,w:.80,h:1.42},{t:'skirt',x:0,w:3.25,y:0,h:.10},
+    {t:'window',x:1.21,y:1.19,w:.88,h:.88,name:'شباك'}], // outer 1.00 x 1.00, 1.15 from the library wall (user's figure; site readings were 1.12 and 1.08, 0.05 short of 3.25); sill 1.13 assumed as in the outer room
+   dims:[{x:0,y:2.42,w:1.15},{x:1.15,y:2.42,w:1.00},{x:2.15,y:2.42,w:1.10}],
+   furn:[{t:'curtain',x:.68,y:.08,w:1.88,h:2.70,off:.05,d:.09,name:'ستارة'},{t:'sofa',x:.50,w:2.18,off:.17,d:.88,h:.88,name:'كنبة'},{t:'table',x:1.50,w:.55,off:1.40,d:.90,h:.45,c:'#cdb893',name:'ترابيزة قهوة'}],
+   spots:[[1.625,.33]]},
+  {name:'حيطة الكنبة',len:5.50,gap:3.85,items:[ // wall is 3.85 long, then a 1.65 opening up to the corridor-door wall, measured
+    {t:'frame',x:.15,y:.88,w:.68,h:1.42},{t:'frame',x:1.00,y:.86,w:1.70,h:1.46},{t:'frame',x:1.22,y:1.08,w:1.26,h:1.02},{t:'frame',x:2.88,y:.88,w:.80,h:1.42},{t:'skirt',x:0,w:3.85,y:0,h:.10}],
+   furn:[{t:'sofa',x:1.12,w:2.18,off:.05,d:.88,h:.88,name:'كنبة'}],
+   dims:[{x:0,y:2.50,w:3.85},{x:3.85,y:2.50,w:1.65}],
+   spots:[[.35,.33],[2.75,.33],[5.15,.33]]},
+  {name:'حيطة باب الطرقة',len:3.25,items:[
+    {t:'door',x:1.96,w:1.06,h:2.13,y:0,name:'باب الطرقة'}, // outer trim 1.20 x 2.20, 0.16 from the right corner (read 0.18 on site, kept 0.16 to match the corridor side)
+    {t:'socket',x:1.135,y:1.386,w:.085,h:.085},{t:'socket',x:1.24,y:1.386,w:.085,h:.085},{t:'plate',red:1,x:1.345,y:1.386,w:.085,h:.085},{t:'plate',x:1.45,y:1.386,w:.085,h:.085},{t:'plate',x:1.555,y:1.386,w:.085,h:.085,name:'مفاتيح وفيش'}, // nearest one 0.25 from door trim, 0.02 gaps, bottom edge 1.386, measured
+    {t:'skirt',x:0,w:1.89,y:0,h:.10}],
+   furn:[{t:'table',x:-.32,w:2.01,off:.15,d:1.05,h:.74,c:'#2b2522',name:'ترابيزة سفرة'}, // 2 m closed, end 0.20 from the door trim, 0.15 off the wall, measured; width "~"
+    {t:'chair',x:.55,w:.43,off:.04,d:.45,h:1.0,b:0},{t:'chair',x:1.08,w:.43,off:.04,d:.45,h:1.0,b:0},{t:'chair',x:.50,w:.43,off:1.08,d:.45,h:1.0,b:1},{t:'chair',x:1.05,w:.43,off:1.08,d:.45,h:1.0,b:1},{t:'chair',x:1.56,w:.43,off:.46,d:.43,h:1.0,b:2}],
+   dims:[{x:0,y:2.42,w:1.89},{x:1.89,y:2.42,w:1.20},{x:3.09,y:2.42,w:.16},{x:2.49,y:0,h:2.20},{x:1.64,y:1.62,w:.25},{x:1.3875,y:0,h:1.386}],
+   spots:[[1.625,.33]]}
+],
+// two-step recess, "~" from photos: outer opening then a smaller one in the middle
+ceil:{tray:[.60,4.90,-2.90,-.85],mid:2.915,inner:[1.55,3.95,-2.35,-1.40]}}];
+const $=i=>document.getElementById(i),cv=$('c'),gl=cv.getContext('webgl',{antialias:true});
+const T=.25,hex=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)/255);
+const C={wall:hex('#d9c9b0'),top:hex('#8f7f6a'),trim:hex('#ffffff'),floor:hex('#ddd5c8'),ac:hex('#fafafa'),dark:hex('#2a2421'),line:hex('#b3261e'),grey:hex('#a9aeb2')};
+const V=[],G=[],labels=[],SP=[],INFO=[];let H=0,cur=0,wi=0;
+const quad=(p,n,c)=>{for(const i of[0,1,2,0,2,3])V.push(...p[i],...n,...c)};
+let O=[0,0],D=[1,0],Nn=[0,1];
+const L=(x,y,z)=>[O[0]+D[0]*x+Nn[0]*z,y,O[1]+D[1]*x+Nn[1]*z],R=(x,y,z)=>[D[0]*x+Nn[0]*z,y,D[1]*x+Nn[1]*z];
+function box(x,y,z,w,h,d,c,ct){
+  const X=x+w,Y=y+h,Z=z+d;ct??=c;
+  quad([L(x,y,Z),L(X,y,Z),L(X,Y,Z),L(x,Y,Z)],R(0,0,1),c);quad([L(X,y,Z),L(X,y,z),L(X,Y,z),L(X,Y,Z)],R(1,0,0),c);quad([L(x,y,z),L(x,y,Z),L(x,Y,Z),L(x,Y,z)],R(-1,0,0),c);
+  quad([L(x,Y,Z),L(X,Y,Z),L(X,Y,z),L(x,Y,z)],[0,1,0],ct);quad([L(x,y,z),L(X,y,z),L(X,y,Z),L(x,y,Z)],[0,-1,0],c);
+}
+const grp=(f,o={})=>{const s=V.length/9;f();G.push({r:cur,w:wi,s,c:V.length/9-s,p:o.p,nn:o.n,m:o.m,fu:o.fu,f:o.f,lo:o.lo,hi:o.hi,shell:o.shell,hh:o.hh})};
+const frame=(i)=>{const b=.055,d=.03;box(i.x,i.y,0,i.w,b,d,C.trim);box(i.x,i.y+i.h-b,0,i.w,b,d,C.trim);box(i.x,i.y+b,0,b,i.h-2*b,d,C.trim);box(i.x+i.w-b,i.y+b,0,b,i.h-2*b,d,C.trim)};
+const items={frame,
+  ac:i=>{box(i.x,i.y+.07,0,i.w,i.h-.07,.21,C.ac);box(i.x+.01,i.y,0,i.w-.02,.07,.17,C.ac);box(i.x+.02,i.y+.075,.21,i.w-.04,.012,.006,C.grey)},
+  door:i=>{box(i.x-.07,0,0,i.w+.14,i.h+.07,.03,C.dark);box(i.x,0,.03,i.w,i.h,.015,hex('#3b332e'))},
+  window:i=>{box(i.x-.06,i.y-.06,0,i.w+.12,i.h+.12,.03,C.trim);box(i.x,i.y,.03,i.w,i.h,.006,hex('#a9c6d6'))},
+  plate:i=>{box(i.x,i.y,0,i.w,i.h,.012,C.ac);box(i.x+i.w*.2,i.y+i.h*.25,.012,i.w*.6,i.h*.5,.004,i.red?C.line:C.grey)},
+  wtile:i=>{const y0=i.from||0,X=i.x+i.w,band=(a,b,c)=>{a=Math.max(a,y0);if(b>a)box(i.x,a,0,i.w,b-a,.006,hex(c))};
+    const[tw,th,lo,hi,c1,c2,c3,cj]=i.b?[.6,.3,.9,2.4,'#7d6c57','#cbbb9f','#6f604d','#a8997f']:[.4,.25,1.25,2.75,'#6b5547','#c9b8a6','#5a463a','#e4dbd0'];
+    band(0,lo,c1);band(lo,hi,c2);band(hi,H,c3);
+    const j=hex(cj);for(let y=th;y<H-.05;y+=th)if(y>y0)box(i.x,y-.002,.006,i.w,.004,.001,j);
+    for(let x=Math.ceil((i.x+.01)/tw)*tw;x<X-.01;x+=tw)box(x-.002,y0,.006,.004,H-y0,.001,j)},
+  heater:i=>{const n=14,R0=i.w/2,z=.05+R0,cyl=(k,y,h,c)=>{for(let q=0;q<n;q++){const a=-1+2*q/n,b=a+2/n,m=(a+b)/2,d=R0*k*Math.sqrt(1-m*m);box(i.x+R0+a*R0*k,y,z-d,2/n*R0*k,h,2*d,c)}};
+    cyl(1,i.y+.06,i.h-.12,hex('#ece8dc'));cyl(.85,i.y+.02,i.h-.04,hex('#e0dccf'));box(i.x+R0-.09,i.y-.02,z-.06,.18,.05,.20,hex('#7b7f82'));
+    for(const x of[.125,.285])box(x,1.76,.03,.012,i.y-1.70,.012,hex('#6b6259'))},
+  shower:i=>{const c=hex('#c3c8cb');box(i.x,i.y+.02,.01,i.w,.04,.06,c);box(i.x+.02,i.y-.03,.05,.03,.06,.12,c);box(i.x+.03,i.y+.05,.03,.012,i.h-.16,.012,C.grey);box(i.x+.03,i.y+i.h-.12,.01,.03,.12,.07,c);box(i.x,i.y+i.h-.02,.08,.09,.025,.10,c)},
+  wc:i=>{const c=hex('#f6f6f4'),e=hex('#dcdcd8');box(i.x+.01,.38,.01,i.w-.02,i.h-.38,.18,c);box(i.x+.05,0,.01,i.w-.10,.36,.56,c);box(i.x,.36,.17,i.w,.05,.42,c);box(i.x+.05,.36,.59,i.w-.10,.05,.07,c);box(i.x+.07,.41,.24,i.w-.14,.003,.32,e);box(i.x+.01,.42,.19,i.w-.02,.40,.03,e)},
+  vent:i=>{box(i.x,i.y,i.off,i.w,i.h,i.w,C.trim);box(i.x+.05,i.y-.003,i.off+.05,i.w-.1,.004,i.w-.1,C.grey)},
+  curtain:i=>{const n=26,a=hex('#6d6f4a'),b=hex('#5a5c3c');for(let k=0;k<n;k++)box(i.x+k*i.w/n,i.y,.05,i.w/n,i.h,k%2?.05:.09,k%2?b:a);box(i.x-.28,i.y+i.h-.05,.08,i.w+.56,.025,.025,hex('#b79a62'))},
+  desk:i=>{const c=hex('#f2f1ee');box(i.x,i.h-.13,i.off,i.w,.13,i.d,c);box(i.x,0,i.off,.03,i.h-.13,i.d,c);box(i.x+i.w-.03,0,i.off,.03,i.h-.13,i.d,c)},
+  shelf:(i,tv)=>{const c=hex('#241d1a'),n=i.cols,q=.03,cw=(i.w-q)/n,rh=(i.h-q)/4,b=hex('#b9ad98'),z=i.off;
+    for(let k=0;k<=4;k++)if(!tv||k<2||k>3)box(i.x,k*rh,z,i.w,q,i.d,c);else box(i.x,k*rh,z,cw+q,q,i.d,c);
+    for(let k=0;k<=n;k++)box(i.x+k*cw,0,z,q,tv&&k>1&&k<n?rh:i.h,i.d,c);
+    for(let k=0;k<n;k++)for(let j=0;j<3;j++)if(!tv||j<1||k<1)box(i.x+k*cw+q+.01,j*rh+q,z+.02,cw-q-.02,rh-q-.03,i.d-.04,b)},
+  tvunit:i=>{items.shelf({...i,cols:4},1);const cw=(i.w-.03)/4,x=i.x+cw+.09;box(x,.50,i.off+.24,.95,.56,.04,hex('#15151a'));box(x+.02,.52,i.off+.28,.91,.52,.003,hex('#3b4a63'));box(x+.35,.39,i.off+.16,.25,.11,.16,hex('#15151a'))},
+  sofa:i=>{const c=hex('#6f8078'),e=hex('#7d8f86'),z=i.off,a=.24,w=(i.w-2*a)/3;box(i.x,0,z,i.w,.30,i.d,c);box(i.x,.30,z,i.w,.38,.22,c);for(const x of[i.x,i.x+i.w-a])box(x,.30,z,a,.34,i.d,c);
+    for(let k=0;k<3;k++){box(i.x+a+k*w+.01,.30,z+.22,w-.02,.15,i.d-.22,e);box(i.x+a+k*w+.01,.45,z+.12,w-.02,i.h-.45,.24,e)}},
+  table:i=>{const c=hex(i.c),l=.06,z=i.off;box(i.x,i.h-.05,z,i.w,.05,i.d,c);for(const x of[i.x+.02,i.x+i.w-l-.02])for(const y of[z+.02,z+i.d-l-.02])box(x,0,y,l,i.h-.05,l,c)},
+  chair:i=>{const c=hex('#2b2522'),z=i.off,l=.035,X=i.x+i.w-l,Z=z+i.d-l;for(const x of[i.x,X])for(const y of[z,Z])box(x,0,y,l,.45,l,c);box(i.x,.43,z,i.w,.03,i.d,c);box(i.x+.03,.46,z+.03,i.w-.06,.04,i.d-.06,hex('#d8cfc0'));
+    const bar=(k,y,h)=>i.b===2?box(X,y,z+k*(i.d-l),l,h,l,c):box(i.x+k*(i.w-l),y,i.b?Z:z,l,h,l,c);for(const k of[0,.25,.5,.75,1])bar(k,.46,i.h-.50);i.b===2?box(X,i.h-.07,z,l,.07,i.d,c):box(i.x,i.h-.07,i.b?Z:z,i.w,.07,l,c)},
+  washer:i=>{const z=i.off+i.d;box(i.x,0,i.off,i.w,i.h,i.d,hex('#f4f4f4'));box(i.x+.12,.22,z,.36,.36,.02,hex('#22252a'));box(i.x+.18,.28,z+.02,.24,.24,.006,hex('#5b6470'));box(i.x+.34,i.h-.11,z,.2,.06,.004,hex('#22252a'))},
+  drain:i=>{box(i.x,i.y,i.off,i.w,i.h,i.w,C.grey);for(let k=0;k<5;k++)box(i.x+.03,i.y+i.h,i.off+.03+k*.032,i.w-.06,.002,.012,C.dark)},
+  spray:i=>{box(i.x,i.y,.01,i.w,i.h,.03,C.grey);box(i.x,i.y+i.h-.03,.01,i.w,.03,.07,C.dark)},
+  water:i=>{box(i.x,i.y,.006,i.w,i.h,.006,C.dark);box(i.x+i.w*.28,i.y+i.h*.28,.012,i.w*.44,i.h*.44,.025,C.grey)},
+  hatch:i=>{box(i.x,i.y,.006,i.w,i.h,.006,C.dark);box(i.x+.01,i.y+.01,.012,i.w-.02,i.h-.02,.004,C.ac)},
+  steel:i=>{const c=hex('#4a2a22');box(i.x,0,0,i.w,i.h,.03,c);box(i.x+.04,.01,.03,i.w-.08,i.h-.05,.02,hex('#5c352b'));box(i.x+.07,.98,.05,.04,.24,.012,C.grey);box(i.x+.07,1.12,.06,.13,.02,.04,C.grey)},
+  panel:i=>{box(i.x,i.y,0,i.w,i.h,.012,hex('#b9bdb4'));box(i.x+.06,i.y+.08,.012,i.w-.12,i.h-.14,.01,hex('#c8ccc3'));box(i.x+.08,i.y+i.h*.5,.022,.04,.03,.006,hex('#2f6db5'))},
+  skirt:i=>box(i.x,0,0,i.w,i.h,.015,hex('#3d2f28')),
+  tile:i=>{box(i.x,0,0,i.w,i.h,.01,hex('#d8d6d1'));box(i.x,i.h*.72,.01,i.w,.05,.006,C.dark)},
+  mirror:i=>{box(i.x,i.y,.01,i.w,i.h,.03,C.dark);box(i.x+.05,i.y,.04,i.w-.1,i.h,.004,hex('#b9c4c6'))},
+  sink:i=>{box(i.x,i.y,.01,i.w,i.h,.45,C.dark);box(i.x+i.w*.25,i.y+i.h,.12,i.w*.5,.01,.26,hex('#6b5a45'));for(const a of[.04,i.w-.07])box(i.x+a,.25,.38,.03,i.y-.25,.03,C.grey);box(i.x+.04,.25,.03,i.w-.08,.03,.38,C.grey)},
+  socket:i=>{box(i.x,i.y,0,i.w,i.h,.012,C.ac);for(const[a,b]of[[.45,.6],[.25,.3],[.65,.3]])box(i.x+i.w*a,i.y+i.h*b,.012,i.w*.1,i.h*.14,.002,C.dark)}};
+ROOMS.forEach((ROOM,ri)=>{cur=ri;H=ROOM.h;O=[...ROOM.at];D=[...ROOM.dir];Nn=[-D[1],D[0]];
+const pts=[[...O]],views=[],spots=[],L0=labels.length;
+for(const w of ROOM.walls){const T2=w.t||T;wi=ROOM.walls.indexOf(w);
+  const p=[...O],n=[...Nn];
+  grp(()=>{box(-T,0,-T2,w.gap?w.gap+T:w.len+2*T,H,T2,C.wall,C.top)},{p,n,shell:1});for(const i of w.furn||[]){grp(()=>items[i.t](i),i.t==='curtain'?{fu:1,p,n}:{fu:1,hi:0});if(i.name)labels.push({fu:1,at:L(i.x+i.w/2,i.h*.7,i.off+i.d),t:i.name,p,n,k:'n'})}grp(()=>{for(const i of w.items||[])if(i.t!=='drain')items[i.t]?.(i)},{p,n});for(const i of w.items||[])if(i.t==='drain')grp(()=>items.drain(i),{hi:0}); // floor drain hides with the floor when seen from below
+  for(const i of w.items||[])if(i.name)labels.push({at:L(i.x+i.w/2,i.y+i.h*(i.t==='socket'?2.1:.5),i.off?i.off+i.w/2:.22),t:i.name,p,n,k:'n'});
+  labels.push({at:L(w.len/2,.2,.1),t:w.name,p,n,k:'n'});
+  if(!w.part)grp(()=>{const r=.006;box(0,H+.12-r,0,w.len,2*r,.012,C.line);for(const x of[0,w.len])box(x-r,H+.05,0,2*r,.14,.012,C.line)},{p,n,m:1});
+  if(!w.part)labels.push({at:L(w.len/2,H+.12,0),t:(w.est?'~ ':'')+w.len.toFixed(2)+' م',p,n,k:w.est?'m e':'m'});
+  for(const d of w.dims||[]){if(d.w){grp(()=>{const r=.006;box(d.x,d.y-r,.02,d.w,2*r,.012,C.line);for(const x of[d.x,d.x+d.w])box(x-r,d.y-.06,.02,2*r,.12,.012,C.line)},{p,n,m:2});labels.push({f:1,w:wi,at:L(d.x+d.w/2,d.y+.2,.03),t:(d.est?'~ ':'')+d.w.toFixed(2)+' م',p,n,k:d.est?'m e':'m'});continue}grp(()=>{const r=.006;box(d.x-r,d.y,.02,2*r,d.h,.012,C.line);for(const y of[d.y,d.y+d.h])box(d.x-.07,y-r,.02,.14,2*r,.012,C.line)},{p,n,m:2});labels.push({f:1,w:wi,at:L(d.x,d.y+d.h*.35,.03),t:d.h.toFixed(2)+' م',p,n,k:'m'})}
+  views.push({t:w.name,c:L(w.len/2,H/2,0),y:Math.atan2(n[0],n[1]),w:w.len});
+  for(const[a,b,off]of w.spots||[]){if(!off)spots.push(L(a,H-.02,b));grp(()=>{box(a-.05,H-.01,b-.05,.1,.01,.1,C.trim)},{})}
+  O=[O[0]+D[0]*w.len,O[1]+D[1]*w.len];pts.push([...O]);D=[-D[1],D[0]];Nn=[-D[1],D[0]];
+}
+{O=[...ROOM.at];D=[...ROOM.dir];Nn=[-D[1],D[0]];const p=[...O],n=[...Nn];
+ grp(()=>{const r=.006;box(-.22-r,0,0,2*r,H,.012,C.line);for(const y of[0,H])box(-.29,y-r,0,.14,2*r,.012,C.line)},{p,n,m:1,hh:1});labels.push({hh:1,at:L(-.22,H/2,0),t:(ROOM.hest?'~ ':'')+H.toFixed(2)+' م',p,n,k:ROOM.hest?'m e':'m'})}
+const xs=pts.map(p=>p[0]),zs=pts.map(p=>p[1]),bx=[Math.min(...xs),Math.max(...xs),Math.min(...zs),Math.max(...zs)],fl=ROOM.floor||[bx[0]-T,bx[1]+T,bx[2]-T,bx[3]];
+O=[0,0];D=[1,0];Nn=[0,1];grp(()=>box(fl[0],-.05,fl[2],fl[1]-fl[0],.05,fl[3]-fl[2],ROOM.fc?hex(ROOM.fc):C.floor),{hi:0});
+if(ROOM.ceil?.slab)grp(()=>{const[a,b,c,d]=ROOM.ceil.slab,U=H+ROOM.ceil.up,N0=[0,-1,0],e=hex('#b3a793');
+  quad([[bx[0],U,bx[2]],[bx[1],U,bx[2]],[bx[1],U,bx[3]],[bx[0],U,bx[3]]],N0,hex('#a3967f'));
+  quad([[a,H,c],[b,H,c],[b,H,d],[a,H,d]],N0,hex('#d9cebd'));
+  const q=[[a,c],[b,c],[b,d],[a,d]];q.forEach((p,i)=>{const w=q[(i+1)%4],k=[[p[0],H,p[1]],[w[0],H,w[1]],[w[0],U,w[1]],[p[0],U,p[1]]];quad(k,N0,e);quad([...k].reverse(),N0,e)});
+  const o=[[bx[0],bx[2]],[bx[1],bx[2]],[bx[1],bx[3]],[bx[0],bx[3]]];o.forEach((p,i)=>{const w=o[(i+1)%4],k=[[p[0],H,p[1]],[w[0],H,w[1]],[w[0],U,w[1]],[p[0],U,p[1]]];quad(k,N0,e);quad([...k].reverse(),N0,e)})
+},{f:1,lo:H});
+else if(ROOM.ceil?.tray)grp(()=>{const N0=[0,-1,0],{tray:a,inner:b,mid:m}=ROOM.ceil,soff=hex('#d9cebd'),sd=hex('#a3967f');
+  const ring=(o,i,y,c)=>{for(const[x,X,z,Z]of[[o[0],o[1],o[2],i[2]],[o[0],o[1],i[3],o[3]],[o[0],i[0],i[2],i[3]],[i[1],o[1],i[2],i[3]]])quad([[x,y,z],[X,y,z],[X,y,Z],[x,y,Z]],N0,c)};
+  const side=(r,y,Y)=>{const q=[[r[0],r[2]],[r[1],r[2]],[r[1],r[3]],[r[0],r[3]]];q.forEach((p,i)=>{const w=q[(i+1)%4],k=[[p[0],y,p[1]],[w[0],y,w[1]],[w[0],Y,w[1]],[p[0],Y,p[1]]];quad(k,N0,sd);quad([...k].reverse(),N0,sd)})};
+  ring(bx,a,H,soff);side(a,H,m);ring(a,b,m,hex('#cfc3b1'));side(b,m,ROOM.top);quad([[b[0],ROOM.top,b[2]],[b[1],ROOM.top,b[2]],[b[1],ROOM.top,b[3]],[b[0],ROOM.top,b[3]]],N0,hex('#c6b9a6'));
+},{f:1,lo:H});
+else if(ROOM.ceil)grp(()=>{ // drawn only when the eye is below the ceiling
+  const k=ROOM.ceil,X=pts[1][0],Z=pts[2][1],b=k.border,U=H+k.up,N0=[0,-1,0],soff=hex('#d9cebd'),up=hex('#c2b4a1'),lip=hex('#eadfcb'),glow=hex('#fff0c4');
+  const dn=(x,z,x2,z2,y,c)=>quad([[x,y,z],[x2,y,z],[x2,y,z2],[x,y,z2]],N0,c);
+  const both=(p,c)=>{quad(p,N0,c);quad([...p].reverse(),N0,c)};
+  const ring=(i,o,y,c)=>{dn(o,o,X-o,i,y,c);dn(o,Z-i,X-o,Z-o,y,c);dn(o,i,i,Z-i,y,c);dn(X-i,i,X-o,Z-i,y,c)};
+  ring(b,0,H,soff);
+  const wall=(o,y,y2,c)=>{const q=[[o,o],[X-o,o],[X-o,Z-o],[o,Z-o]];q.forEach((a,i)=>{const e=q[(i+1)%4];both([[a[0],y,a[1]],[e[0],y,e[1]],[e[0],y2,e[1]],[a[0],y2,a[1]]],c)})};
+  wall(b,H,H+k.lip,lip);wall(b-.1,H+k.lip,U,glow);ring(b,b-.1,U,glow);
+  const n=12,st=.03;for(let i=0;i<n;i++){const t=1-(1-i/n)**2;ring(b+(i+1)*st,b+i*st,U,glow.map((g,j)=>g+(up[j]-g)*t))}
+  const q=b+n*st;dn(q,q,X-q,Z-q,U,up);
+  const x=k.x;for(const a of x?.at||[]){const e=a+x.len,m=Z/2,h=x.w/2,g=h-x.arm,y=U-x.drop,c=hex('#d0c4b2'),sd=hex('#ab9d89');
+    dn(a,m-h,e,m-g,y,c);dn(a,m+g,e,m+h,y,c);
+    both([[a,y,m-g],[e,y,m-g],[e-x.notch,y,m],[a+x.notch,y,m]],c);both([[a,y,m+g],[e,y,m+g],[e-x.notch,y,m],[a+x.notch,y,m]],c);
+    const o=[[a,m-h],[e,m-h],[e,m-g],[e-x.notch,m],[e,m+g],[e,m+h],[a,m+h],[a,m+g],[a+x.notch,m],[a,m-g]];
+    o.forEach((p,i)=>{const w=o[(i+1)%o.length];both([[p[0],y,p[1]],[w[0],y,w[1]],[w[0],U,w[1]],[p[0],U,p[1]]],sd)})}
+},{f:1,lo:H});
+for(let i=L0;i<labels.length;i++)labels[i].r=ri;
+SP.push(new Float32Array([...spots,...Array(12).fill([0,99,0])].slice(0,12).flat()));
+INFO.push({bx,views,H,name:ROOM.name,sub:`${ROOM.walls.map(w=>w.name).join('، ')} · ${ROOM.top?`السقف ${ROOM.top.toFixed(2)} م، ولحد السبوتات`:'ارتفاع السقف'} ${ROOM.hest?'~ ':''}${H.toFixed(2)} م`});
+});
+INFO.push({name:'الشقة كلها',views:[],H:Math.max(...INFO.map(i=>i.H)),bx:[0,1,2,3].map(k=>Math[k%2?'max':'min'](...INFO.map(i=>i.bx[k]))),sub:ROOMS.map(r=>r.name).join('، ')});
+const ALL=ROOMS.length;let sel=0,bx=INFO[0].bx;H=INFO[0].H;
+
+const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o));gl.attachShader(P,o)},P=gl.createProgram(),SN=12;
+sh(gl.VERTEX_SHADER,'attribute vec3 p,n,c;uniform mat4 M;varying vec3 w,N,K;void main(){w=p;N=n;K=c;gl_Position=M*vec4(p,1.);}');
+sh(gl.FRAGMENT_SHADER,`precision highp float;varying vec3 w,N,K;uniform vec3 S[${SN}];uniform float flat_;void main(){vec3 n=normalize(N);float l=.9+.13*n.y+.10*dot(n,normalize(vec3(.35,.5,.8)));float s=0.;for(int i=0;i<${SN};i++){vec3 d=S[i]-w;float r=length(d);d/=r;float a=smoothstep(.72,.93,d.y);s+=a*max(dot(n,d),0.)*.6/(.6+r*r);}vec3 k=K*(l+s*vec3(1.,.93,.78));gl_FragColor=vec4(mix(min(k,1.),K,flat_),1.);}`);
+gl.linkProgram(P);gl.useProgram(P);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(V),gl.STATIC_DRAW);
+['p','n','c'].forEach((k,i)=>{const a=gl.getAttribLocation(P,k);gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,3,gl.FLOAT,false,36,i*12)});
+const U=k=>gl.getUniformLocation(P,k);gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);
+const mul=(a,b)=>{const r=Array(16).fill(0);for(let i=0;i<4;i++)for(let j=0;j<4;j++)for(let k=0;k<4;k++)r[j*4+i]+=a[k*4+i]*b[j*4+k];return r};
+let mid=[(bx[0]+bx[1])/2,H/2,(bx[2]+bx[3])/2];
+let nw=0,near=false,yaw=-.62,pit=.32,dist=0,tgt=[...mid],showM=true,showN=false,showF=true,q=0;
+const el=labels.map(l=>{const s=document.createElement('span');s.textContent=l.t;s.className=l.k;$('lab').append(s);return s});
+const fitD=()=>{const a=cv.clientWidth/cv.clientHeight,t=Math.tan(.35),w=bx[1]-bx[0]+2.3;return Math.max(w/2/t/a,(H+1)/2/t)+(bx[3]-bx[2])/3};
+function draw(){q=0;
+  const r=Math.min(devicePixelRatio||1,2),w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;if(cv.width!==(w*r|0)||cv.height!==(h*r|0)){cv.width=w*r|0;cv.height=h*r|0}
+  gl.viewport(0,0,cv.width,cv.height);gl.clearColor(.957,.937,.906,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pit),sp=Math.sin(pit),d=dist||fitD(),z=[sy*cp,sp,cy*cp],x=[cy,0,-sy],y=[-sy*sp,cp,-cy*sp],e=tgt.map((t,i)=>t+z[i]*d),dt=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+  const f=1/Math.tan(.35),n=.05,F=80,M=mul([f*h/w,0,0,0,0,f,0,0,0,0,(F+n)/(n-F),-1,0,0,2*F*n/(n-F),0],[x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dt(x,e),-dt(y,e),-dt(z,e),1]);
+  gl.uniformMatrix4fv(U('M'),false,M);const vis=o=>((e[0]-o.p[0])*o.n[0]+(e[2]-o.p[1])*o.n[1])>0;
+  let lr=-1;for(const g of G){if(g.fu&&(!showF||near&&nw!==g.w)||g.hh&&near&&nw||sel!==ALL&&g.r!==sel||sel===ALL&&g.m||g.lo&&e[1]>g.lo||g.hi===0&&e[1]<0)continue;if(g.m&&!showM||g.m===2&&(!near||g.w!==nw))continue;if(!(sel===ALL&&g.shell)&&g.p&&!((e[0]-g.p[0])*g.nn[0]+(e[2]-g.p[1])*g.nn[1]>0))continue;if(g.r!==lr)gl.uniform3fv(U('S'),SP[lr=g.r]);gl.uniform1f(U('flat_'),g.m||g.f?1:0);gl.drawArrays(gl.TRIANGLES,g.s,g.c)}
+  labels.forEach((l,i)=>{const[a,b,c]=l.at,W=M[3]*a+M[7]*b+M[11]*c+M[15],X=(M[0]*a+M[4]*b+M[8]*c+M[12])/W,Y=(M[1]*a+M[5]*b+M[9]*c+M[13])/W,on=(sel===ALL?showN&&l.k==='n':l.r===sel&&(l.k[0]==='m'?showM&&(!l.f||near&&l.w===nw)&&!(l.hh&&near&&nw):showN))&&W>0&&vis(l)&&!(l.fu&&!showF);el[i].hidden=!on;el[i].style.display=on?'':'none';el[i].style.transform=`translate(${(X+1)/2*w}px,${(1-Y)/2*h}px) translate(-50%,-50%)`});
+}
+const go=()=>{q||=requestAnimationFrame(draw)};
+const view=(a,b)=>()=>{near=false;yaw=a;pit=b;dist=0;tgt=[...mid];go()};
+$('vS').onclick=()=>{view(ROOMS[sel]?.yaw??-.62,sel===ALL?.95:.32)();if(sel===ALL)dist=fitTop()*1.05};
+function pick(i){sel=i;const o=INFO[i];bx=o.bx;H=o.H;mid=[(bx[0]+bx[1])/2,H/2,(bx[2]+bx[3])/2];$('ttl').textContent=o.name;$('sub').textContent=o.sub;[...$('rooms').children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i));$('ws').replaceChildren();$('vC').hidden=!ROOMS[i]?.ceil;$('tM').hidden=i===ALL;
+for(const[vi,v]of o.views.entries()){const b=document.createElement('button');b.textContent=v.t;b.onclick=()=>{near=true;nw=vi;yaw=v.y;pit=.04;tgt=[...v.c];const a=cv.clientWidth/cv.clientHeight,t=Math.tan(.35);dist=Math.max((v.w+1.1)/2/t/a,(H+.9)/2/t);go()};$('ws').append(b)}$('vS').onclick()}
+const fitTop=()=>{const a=cv.clientWidth/cv.clientHeight,t=Math.tan(.35);return Math.max((bx[1]-bx[0]+1.2)/2/t/a,(bx[3]-bx[2]+1.2)/2/t)+H/2};
+$('vT').onclick=()=>{view(0,1.45)();dist=fitTop()};$('vC').onclick=()=>{near=false;yaw=0;pit=-1.5;tgt=[mid[0],H,mid[2]];const a=cv.clientWidth/cv.clientHeight,t=Math.tan(.35);dist=Math.max((bx[1]-bx[0]+.7)/2/t/a,(bx[3]-bx[2]+.7)/2/t);go()};
+$('tM').onclick=e=>{showM=!showM;e.currentTarget.setAttribute('aria-pressed',showM);go()};$('tF').onclick=e=>{showF=!showF;e.currentTarget.setAttribute('aria-pressed',showF);go()};$('tN').onclick=e=>{showN=!showN;e.currentTarget.setAttribute('aria-pressed',showN);go()};
+const pp=new Map();const st=()=>{const v=[...pp.values()];return v.length>1?{x:(v[0].clientX+v[1].clientX)/2,y:(v[0].clientY+v[1].clientY)/2,d:Math.hypot(v[0].clientX-v[1].clientX,v[0].clientY-v[1].clientY)}:{x:v[0].clientX,y:v[0].clientY,d:0}};let o;
+const zoom=k=>{dist=Math.max(1,Math.min(40,(dist||fitD())*k));go()};
+cv.onpointerdown=e=>{try{cv.setPointerCapture(e.pointerId)}catch{}pp.set(e.pointerId,e);o=st()};
+cv.onpointermove=e=>{if(!pp.has(e.pointerId))return;pp.set(e.pointerId,e);const s=st(),dx=s.x-o.x,dy=s.y-o.y;if(s.d&&o.d){zoom(o.d/s.d);const k=(dist||fitD())*.73/cv.clientHeight;tgt[0]-=dx*k*Math.cos(yaw);tgt[2]+=dx*k*Math.sin(yaw);tgt[1]+=dy*k}else{yaw-=dx*.007;pit=Math.max(-1.5,Math.min(1.5,pit+dy*.006))}o=s;go()};
+cv.onpointerup=cv.onpointercancel=e=>{pp.delete(e.pointerId);if(pp.size)o=st()};
+cv.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(e.deltaY*.0012))},{passive:false});
+INFO.forEach((o,i)=>{const b=document.createElement('button');b.textContent=o.name;b.onclick=()=>pick(i);$('rooms').append(b)});pick(0);
+const ro=new ResizeObserver(go);ro.observe(cv);
+}
+</script>
+</body>
+</html>
