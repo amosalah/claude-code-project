@@ -38,6 +38,8 @@ button[aria-pressed=true]{background:#e2d6c3;color:#1f1a17}
    Items: x = distance from the wall's left corner, y = height above floor. "~" items are estimated from photos. */
 // Every room: at = plan position [x,z] of its first wall's left corner, dir = that wall's direction. Outer room is the origin.
 // Wall: t = finished thickness, default .25 (20 cm block + plaster; measured .25 at the outer room door); part:1 = length not known yet, drawn only as far as it is known.
+// Wall, optional: holes:[{x,w,h}] = openings cut from the floor up to h, in order of x; x0 / x1 = where the wall body starts and ends along the wall (default -T and len+T, which fill the corners);
+// turn:-1 = the next wall turns away from the viewer (the inside corner of an L). A room's floor is one rectangle or a list of rectangles.
 const ROOMS=[{name:'الغرفة الخارجية',h:2.88,top:2.95, // h = floor to the gypsum with the spots, top = floor to the ceiling itself, both measured
  at:[0,0],dir:[1,0],walls:[
   {name:'حيطة التكييف',len:5.50,items:[
@@ -169,7 +171,23 @@ ceil:{slab:[5.83,7.27,-4.56,-2.93],up:.08}},
    spots:[[1.625,.33]]}
 ],
 // two-step recess, "~" from photos: outer opening then a smaller one in the middle
-ceil:{tray:[.60,4.90,-2.90,-.85],mid:2.915,inner:[1.55,3.95,-2.35,-1.40]}}];
+ceil:{tray:[.60,4.90,-2.90,-.85],mid:2.915,inner:[1.55,3.95,-2.35,-1.40]}},
+{name:'الطرقة الداخلية',yaw:.62,h:2.88,at:[3.81,-3.50],dir:[0,-1],floor:[[3.56,5.50,-6.93,-3.75],[5.50,7.09,-6.93,-4.91]],walls:[ // L-shaped: 1.69 wide, measured inside before the kitchen opening (the living room side keeps its opening at 1.65), then it widens to the right; 6.43 from the library wall to the end wall; ceiling 2.88 to the gypsum; all measured
+  {name:'حيطة المطبخ',len:3.18,x0:.25,holes:[{x:1.04,w:1.07,h:2.25}],items:[ // 1.04 | kitchen opening 1.07 with no door, 2.25 high | 1.07; the last 1.07 is calculated, the rest measured
+    {t:'open',x:1.04,y:0,w:1.07,h:2.25,name:'فتحة المطبخ'}],
+   dims:[{x:0,y:2.45,w:1.04},{x:1.04,y:2.45,w:1.07},{x:2.11,y:2.45,w:1.07},{x:1.575,y:0,h:2.25}]},
+  {name:'حيطة فتحة الجبس',len:3.03,holes:[{x:.935,w:1.23,h:2.42}],items:[ // 0.85 | opening 1.40 outside the gypsum trim, 1.23 clear | 0.78 to the right corner; 2.42 high in the middle; all measured. The wall first read 3.00 corner to corner; the user chose 3.03, the sum of the three
+    {t:'arch',x:.935,y:0,w:1.23,h:2.42,b:.085,ch:.28,name:'فتحة الجبس'}], // trim 0.085 = (1.40 - 1.23) / 2; size of the cut top corners "~", not measured
+   dims:[{x:0,y:2.64,w:.85},{x:.85,y:2.64,w:1.40},{x:2.25,y:2.64,w:.78},{x:.935,y:1.30,w:1.23},{x:1.55,y:0,h:2.42}]},
+  {name:'حيطة باب الحمام التاني',len:1.77,items:[ // 0.17 from the end-wall corner | door 0.85 outside the frame, measured | 0.75 calculated; door height and colour "~" as the others
+    {t:'door',x:.24,w:.71,h:2.13,y:0,name:'باب الحمام التاني'},
+    {t:'tile',x:1.02,w:.75,y:0,h:1.79,c:'#cdbfa9'},{t:'plate',x:1.12,y:1.36,w:.085,h:.085}], // mosaic tile patch and one switch "~" from photos; tile height taken as on the basin wall
+   dims:[{x:0,y:2.32,w:.17},{x:.17,y:2.32,w:.85},{x:1.02,y:2.32,w:.75}]},
+  {name:'حيطة الحوض',len:1.34,x1:1.34,turn:-1,ts:1,items:[ // ts:1 = keep this wall in the top view // back of the first bathroom. 0.33 | basin unit 0.62 | 0.36, measured from the bathroom-door corner; the wall read 1.32 and the user set 1.34, so that 1.69 + 1.34 = 3.03
+    {t:'tile',x:0,w:1.34,y:0,h:1.79,c:'#cdbfa9'},{t:'mirror',x:.42,w:.44,y:1.15,h:.62,name:'مراية'},{t:'vanity',x:.33,w:.62,y:.28,h:.50,d:.44,name:'حوض'}], // tile 1.79 high, measured; its width, the mirror, and the unit's height and depth "~" from photos
+   dims:[{x:0,y:2.32,w:.33},{x:.33,y:2.32,w:.62},{x:.95,y:2.32,w:.39},{x:1.15,y:0,h:1.79}]},
+  {name:'الحيطة اليمين',len:1.41,x0:0,x1:1.16} // continues the living room switch wall: 4.66 from the library wall to this corner, measured, so 4.66 - 3.25 = 1.41 here
+]}];
 const $=i=>document.getElementById(i),cv=$('c'),gl=cv.getContext('webgl',{antialias:true});
 const T=.25,hex=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)/255);
 const C={wall:hex('#d9c9b0'),top:hex('#8f7f6a'),trim:hex('#ffffff'),floor:hex('#ddd5c8'),ac:hex('#fafafa'),dark:hex('#2a2421'),line:hex('#b3261e'),grey:hex('#a9aeb2')};
@@ -182,7 +200,7 @@ function box(x,y,z,w,h,d,c,ct){
   quad([L(x,y,Z),L(X,y,Z),L(X,Y,Z),L(x,Y,Z)],R(0,0,1),c);quad([L(X,y,Z),L(X,y,z),L(X,Y,z),L(X,Y,Z)],R(1,0,0),c);quad([L(x,y,z),L(x,y,Z),L(x,Y,Z),L(x,Y,z)],R(-1,0,0),c);
   quad([L(x,Y,Z),L(X,Y,Z),L(X,Y,z),L(x,Y,z)],[0,1,0],ct);quad([L(x,y,z),L(X,y,z),L(X,y,Z),L(x,y,Z)],[0,-1,0],c);
 }
-const grp=(f,o={})=>{const s=V.length/9;f();G.push({r:cur,w:wi,s,c:V.length/9-s,p:o.p,nn:o.n,m:o.m,fu:o.fu,f:o.f,lo:o.lo,hi:o.hi,shell:o.shell,hh:o.hh})};
+const grp=(f,o={})=>{const s=V.length/9;f();G.push({r:cur,w:wi,s,c:V.length/9-s,p:o.p,nn:o.n,m:o.m,fu:o.fu,f:o.f,lo:o.lo,hi:o.hi,shell:o.shell,hh:o.hh,ts:o.ts})};
 const frame=(i)=>{const b=.055,d=.03;box(i.x,i.y,0,i.w,b,d,C.trim);box(i.x,i.y+i.h-b,0,i.w,b,d,C.trim);box(i.x,i.y+b,0,b,i.h-2*b,d,C.trim);box(i.x+i.w-b,i.y+b,0,b,i.h-2*b,d,C.trim)};
 const items={frame,
   ac:i=>{box(i.x,i.y+.07,0,i.w,i.h-.07,.21,C.ac);box(i.x+.01,i.y,0,i.w-.02,.07,.17,C.ac);box(i.x+.02,i.y+.075,.21,i.w-.04,.012,.006,C.grey)},
@@ -219,8 +237,12 @@ const items={frame,
   hatch:i=>{box(i.x,i.y,.006,i.w,i.h,.006,C.dark);box(i.x+.01,i.y+.01,.012,i.w-.02,i.h-.02,.004,C.ac)},
   steel:i=>{const c=hex('#4a2a22');box(i.x,0,0,i.w,i.h,.03,c);box(i.x+.04,.01,.03,i.w-.08,i.h-.05,.02,hex('#5c352b'));box(i.x+.07,.98,.05,.04,.24,.012,C.grey);box(i.x+.07,1.12,.06,.13,.02,.04,C.grey)},
   panel:i=>{box(i.x,i.y,0,i.w,i.h,.012,hex('#b9bdb4'));box(i.x+.06,i.y+.08,.012,i.w-.12,i.h-.14,.01,hex('#c8ccc3'));box(i.x+.08,i.y+i.h*.5,.022,.04,.03,.006,hex('#2f6db5'))},
+  arch:i=>{const b=i.b,z=.03,c=C.trim,h=i.h,X=i.x+i.w,k=i.ch;box(i.x-b,0,0,b,h+b,z,c);box(X,0,0,b,h+b,z,c);box(i.x,h,0,i.w,b,z,c); // white gypsum trim round an opening, with cut top corners
+    for(const[x,s]of[[i.x,1],[X,-1]]){const A=[x,h-k],B=[x+s*k,h],tri=(zz,n)=>{const p=[L(...A,zz),L(...B,zz),L(x,h,zz)];quad([...p,p[2]],n,c);quad([p[2],p[1],p[0],p[0]],n,c)};
+      tri(z,R(0,0,1));tri(-T,R(0,0,-1));const q=[L(...A,z),L(...B,z),L(...B,-T),L(...A,-T)],n=R(s*.707,-.707,0);quad(q,n,c);quad([...q].reverse(),n,c)}},
   skirt:i=>box(i.x,0,0,i.w,i.h,.015,hex('#3d2f28')),
-  tile:i=>{box(i.x,0,0,i.w,i.h,.01,hex('#d8d6d1'));box(i.x,i.h*.72,.01,i.w,.05,.006,C.dark)},
+  tile:i=>{box(i.x,0,0,i.w,i.h,.01,hex(i.c||'#d8d6d1'));box(i.x,i.h*.72,.01,i.w,.05,.006,C.dark)},
+  vanity:i=>{box(i.x,i.y,.01,i.w,i.h,i.d,hex('#f1f0ec'));box(i.x-.01,i.y+i.h,.01,i.w+.02,.06,i.d+.02,hex('#fbfbf9'));box(i.x+.03,i.y+i.h*.5-.004,.01+i.d,i.w-.06,.008,.004,C.grey)}, // white wall-hung basin unit with two drawers
   mirror:i=>{box(i.x,i.y,.01,i.w,i.h,.03,C.dark);box(i.x+.05,i.y,.04,i.w-.1,i.h,.004,hex('#b9c4c6'))},
   sink:i=>{box(i.x,i.y,.01,i.w,i.h,.45,C.dark);box(i.x+i.w*.25,i.y+i.h,.12,i.w*.5,.01,.26,hex('#6b5a45'));for(const a of[.04,i.w-.07])box(i.x+a,.25,.38,.03,i.y-.25,.03,C.grey);box(i.x+.04,.25,.03,i.w-.08,.03,.38,C.grey)},
   socket:i=>{box(i.x,i.y,0,i.w,i.h,.012,C.ac);for(const[a,b]of[[.45,.6],[.25,.3],[.65,.3]])box(i.x+i.w*a,i.y+i.h*b,.012,i.w*.1,i.h*.14,.002,C.dark)}};
@@ -228,7 +250,7 @@ ROOMS.forEach((ROOM,ri)=>{cur=ri;H=ROOM.h;O=[...ROOM.at];D=[...ROOM.dir];Nn=[-D[
 const pts=[[...O]],views=[],spots=[],L0=labels.length;
 for(const w of ROOM.walls){const T2=w.t||T;wi=ROOM.walls.indexOf(w);
   const p=[...O],n=[...Nn];
-  grp(()=>{box(-T,0,-T2,w.gap?w.gap+T:w.len+2*T,H,T2,C.wall,C.top)},{p,n,shell:1});for(const i of w.furn||[]){grp(()=>items[i.t](i),i.t==='curtain'?{fu:1,p,n}:{fu:1,hi:0});if(i.name)labels.push({fu:1,at:L(i.x+i.w/2,i.h*.7,i.off+i.d),t:i.name,p,n,k:'n'})}grp(()=>{for(const i of w.items||[])if(i.t!=='drain')items[i.t]?.(i)},{p,n});for(const i of w.items||[])if(i.t==='drain')grp(()=>items.drain(i),{hi:0}); // floor drain hides with the floor when seen from below
+  grp(()=>{let x=w.x0??-T;const e=w.gap||(w.x1??w.len+T);for(const h of w.holes||[]){box(x,0,-T2,h.x-x,H,T2,C.wall,C.top);box(h.x,h.h,-T2,h.w,H-h.h,T2,C.wall,C.top);x=h.x+h.w}box(x,0,-T2,e-x,H,T2,C.wall,C.top)},{p,n,shell:1,ts:w.ts});for(const i of w.furn||[]){grp(()=>items[i.t](i),i.t==='curtain'?{fu:1,p,n}:{fu:1,hi:0});if(i.name)labels.push({fu:1,at:L(i.x+i.w/2,i.h*.7,i.off+i.d),t:i.name,p,n,k:'n'})}grp(()=>{for(const i of w.items||[])if(i.t!=='drain')items[i.t]?.(i)},{p,n,ts:w.ts});for(const i of w.items||[])if(i.t==='drain')grp(()=>items.drain(i),{hi:0}); // floor drain hides with the floor when seen from below
   for(const i of w.items||[])if(i.name)labels.push({at:L(i.x+i.w/2,i.y+i.h*(i.t==='socket'?2.1:.5),i.off?i.off+i.w/2:.22),t:i.name,p,n,k:'n'});
   labels.push({at:L(w.len/2,.2,.1),t:w.name,p,n,k:'n'});
   if(!w.part)grp(()=>{const r=.006;box(0,H+.12-r,0,w.len,2*r,.012,C.line);for(const x of[0,w.len])box(x-r,H+.05,0,2*r,.14,.012,C.line)},{p,n,m:1});
@@ -236,12 +258,12 @@ for(const w of ROOM.walls){const T2=w.t||T;wi=ROOM.walls.indexOf(w);
   for(const d of w.dims||[]){if(d.w){grp(()=>{const r=.006;box(d.x,d.y-r,.02,d.w,2*r,.012,C.line);for(const x of[d.x,d.x+d.w])box(x-r,d.y-.06,.02,2*r,.12,.012,C.line)},{p,n,m:2});labels.push({f:1,w:wi,at:L(d.x+d.w/2,d.y+.2,.03),t:(d.est?'~ ':'')+d.w.toFixed(2)+' م',p,n,k:d.est?'m e':'m'});continue}grp(()=>{const r=.006;box(d.x-r,d.y,.02,2*r,d.h,.012,C.line);for(const y of[d.y,d.y+d.h])box(d.x-.07,y-r,.02,.14,2*r,.012,C.line)},{p,n,m:2});labels.push({f:1,w:wi,at:L(d.x,d.y+d.h*.35,.03),t:d.h.toFixed(2)+' م',p,n,k:'m'})}
   views.push({t:w.name,c:L(w.len/2,H/2,0),y:Math.atan2(n[0],n[1]),w:w.len});
   for(const[a,b,off]of w.spots||[]){if(!off)spots.push(L(a,H-.02,b));grp(()=>{box(a-.05,H-.01,b-.05,.1,.01,.1,C.trim)},{})}
-  O=[O[0]+D[0]*w.len,O[1]+D[1]*w.len];pts.push([...O]);D=[-D[1],D[0]];Nn=[-D[1],D[0]];
+  O=[O[0]+D[0]*w.len,O[1]+D[1]*w.len];pts.push([...O]);D=w.turn<0?[D[1],-D[0]]:[-D[1],D[0]];Nn=[-D[1],D[0]];
 }
 {O=[...ROOM.at];D=[...ROOM.dir];Nn=[-D[1],D[0]];const p=[...O],n=[...Nn];
  grp(()=>{const r=.006;box(-.22-r,0,0,2*r,H,.012,C.line);for(const y of[0,H])box(-.29,y-r,0,.14,2*r,.012,C.line)},{p,n,m:1,hh:1});labels.push({hh:1,at:L(-.22,H/2,0),t:(ROOM.hest?'~ ':'')+H.toFixed(2)+' م',p,n,k:ROOM.hest?'m e':'m'})}
 const xs=pts.map(p=>p[0]),zs=pts.map(p=>p[1]),bx=[Math.min(...xs),Math.max(...xs),Math.min(...zs),Math.max(...zs)],fl=ROOM.floor||[bx[0]-T,bx[1]+T,bx[2]-T,bx[3]];
-O=[0,0];D=[1,0];Nn=[0,1];grp(()=>box(fl[0],-.05,fl[2],fl[1]-fl[0],.05,fl[3]-fl[2],ROOM.fc?hex(ROOM.fc):C.floor),{hi:0});
+O=[0,0];D=[1,0];Nn=[0,1];grp(()=>{for(const f of Array.isArray(fl[0])?fl:[fl])box(f[0],-.05,f[2],f[1]-f[0],.05,f[3]-f[2],ROOM.fc?hex(ROOM.fc):C.floor)},{hi:0});
 if(ROOM.ceil?.slab)grp(()=>{const[a,b,c,d]=ROOM.ceil.slab,U=H+ROOM.ceil.up,N0=[0,-1,0],e=hex('#b3a793');
   quad([[bx[0],U,bx[2]],[bx[1],U,bx[2]],[bx[1],U,bx[3]],[bx[0],U,bx[3]]],N0,hex('#a3967f'));
   quad([[a,H,c],[b,H,c],[b,H,d],[a,H,d]],N0,hex('#d9cebd'));
@@ -293,8 +315,9 @@ function draw(){q=0;
   const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pit),sp=Math.sin(pit),d=dist||fitD(),z=[sy*cp,sp,cy*cp],x=[cy,0,-sy],y=[-sy*sp,cp,-cy*sp],e=tgt.map((t,i)=>t+z[i]*d),dt=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
   const f=1/Math.tan(.35),n=.05,F=80,M=mul([f*h/w,0,0,0,0,f,0,0,0,0,(F+n)/(n-F),-1,0,0,2*F*n/(n-F),0],[x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dt(x,e),-dt(y,e),-dt(z,e),1]);
   gl.uniformMatrix4fv(U('M'),false,M);const vis=o=>((e[0]-o.p[0])*o.n[0]+(e[2]-o.p[1])*o.n[1])>0;
-  let lr=-1;for(const g of G){if(g.fu&&(!showF||near&&nw!==g.w)||g.hh&&near&&nw||sel!==ALL&&g.r!==sel||sel===ALL&&g.m||g.lo&&e[1]>g.lo||g.hi===0&&e[1]<0)continue;if(g.m&&!showM||g.m===2&&(!near||g.w!==nw))continue;if(!(sel===ALL&&g.shell)&&g.p&&!((e[0]-g.p[0])*g.nn[0]+(e[2]-g.p[1])*g.nn[1]>0))continue;if(g.r!==lr)gl.uniform3fv(U('S'),SP[lr=g.r]);gl.uniform1f(U('flat_'),g.m||g.f?1:0);gl.drawArrays(gl.TRIANGLES,g.s,g.c)}
-  labels.forEach((l,i)=>{const[a,b,c]=l.at,W=M[3]*a+M[7]*b+M[11]*c+M[15],X=(M[0]*a+M[4]*b+M[8]*c+M[12])/W,Y=(M[1]*a+M[5]*b+M[9]*c+M[13])/W,on=(sel===ALL?showN&&l.k==='n':l.r===sel&&(l.k[0]==='m'?showM&&(!l.f||near&&l.w===nw)&&!(l.hh&&near&&nw):showN))&&W>0&&vis(l)&&!(l.fu&&!showF);el[i].hidden=!on;el[i].style.display=on?'':'none';el[i].style.transform=`translate(${(X+1)/2*w}px,${(1-Y)/2*h}px) translate(-50%,-50%)`});
+  const gz=(p,n)=>near&&sel!==ALL&&p&&Math.abs((e[0]-p[0])*n[0]+(e[2]-p[1])*n[1])<.3; // in a wall view, hide a wall the eye is almost in line with (the inside-corner walls of an L would block the view)
+  let lr=-1;for(const g of G){if(g.fu&&(!showF||near&&nw!==g.w)||g.hh&&near&&nw||sel!==ALL&&g.r!==sel||sel===ALL&&g.m||g.lo&&e[1]>g.lo||g.hi===0&&e[1]<0)continue;if(g.m&&!showM||g.m===2&&(!near||g.w!==nw))continue;if(!(sel===ALL&&g.shell)&&g.p&&!(g.ts&&pit>1.2)&&!((e[0]-g.p[0])*g.nn[0]+(e[2]-g.p[1])*g.nn[1]>0))continue;if(gz(g.p,g.nn))continue;if(g.r!==lr)gl.uniform3fv(U('S'),SP[lr=g.r]);gl.uniform1f(U('flat_'),g.m||g.f?1:0);gl.drawArrays(gl.TRIANGLES,g.s,g.c)}
+  labels.forEach((l,i)=>{const[a,b,c]=l.at,W=M[3]*a+M[7]*b+M[11]*c+M[15],X=(M[0]*a+M[4]*b+M[8]*c+M[12])/W,Y=(M[1]*a+M[5]*b+M[9]*c+M[13])/W,on=(sel===ALL?showN&&l.k==='n':l.r===sel&&(l.k[0]==='m'?showM&&(!l.f||near&&l.w===nw)&&!(l.hh&&near&&nw):showN))&&W>0&&vis(l)&&!gz(l.p,l.n)&&!(l.fu&&!showF);el[i].hidden=!on;el[i].style.display=on?'':'none';el[i].style.transform=`translate(${(X+1)/2*w}px,${(1-Y)/2*h}px) translate(-50%,-50%)`});
 }
 const go=()=>{q||=requestAnimationFrame(draw)};
 const view=(a,b)=>()=>{near=false;yaw=a;pit=b;dist=0;tgt=[...mid];go()};
