@@ -193,9 +193,9 @@ ceil:{tray:[.60,4.90,-2.90,-.85],mid:2.915,inner:[1.55,3.95,-2.35,-1.40]}},
   {name:'حيطة فتحة الجبس من جوه',len:1.88,t:.01,holes:[{x:.625,w:1.23,h:2.42}],items:[ // 0.54 from the second room's corner to the gypsum trim, measured; trim and opening then run 1.34 to the big room's door wall, with no corner on that side (user, and photo). t:.01 = only a skin, the wall itself belongs to the inner corridor
     {t:'arch',x:.625,y:0,w:1.23,h:2.42,b:.085,ch:.28,np:1,name:'فتحة الجبس'}],
    dims:[{x:0,y:2.64,w:.54},{x:.54,y:2.64,w:1.34}]},
-  {name:'حيطة باب غرفة الماستر',len:1.90,items:[ // 0.60 | door 1.13 outside the frame | 0.17; the 0.17 is calculated, the rest measured
-    {t:'door',x:.67,w:.99,h:2.13,y:0,name:'باب غرفة الماستر'}],
-   dims:[{x:0,y:2.32,w:.60},{x:.60,y:2.32,w:1.13},{x:1.73,y:2.32,w:.17}],
+  {name:'حيطة باب غرفة الماستر',len:1.90,items:[ // from the opening side: 0.17 calculated | door 1.13 outside the frame, measured | 0.60 measured, up to the corner of the wall facing the opening. First drawn the other way round; photo 20261225_171143 shows the frame right beside the gypsum column, and the sizes taken inside the master room only close this way
+    {t:'door',x:.24,w:.99,h:2.13,y:0,name:'باب غرفة الماستر'}],
+   dims:[{x:0,y:2.32,w:.17},{x:.17,y:2.32,w:1.13},{x:1.30,y:2.32,w:.60}],
    spots:[[.40,.40],[1.50,.40]]},
   {name:'الحيطة اللي قصاد الفتحة',len:1.88}, // plain in the photos; nothing surveyed on it
   {name:'حيطة باب الغرفة التانية',len:1.90,items:[ // measured from the opening-wall corner: 0.18 | door 1.13 outside the frame | 0.59; listed here from the far corner
@@ -224,7 +224,43 @@ ceil:{slab:[4.82,6.50,-8.73,-7.03],up:.07}},
    dims:[{x:0,y:2.32,w:.80},{x:.80,y:2.32,w:.62},{x:1.42,y:2.32,w:1.04},{x:.70,y:1.53,h:.66},{x:1.11,y:2.19,h:.38}],
    spots:[[.45,.40],[2.0,.40]]}
 ],
-ceil:{slab:[7.11,9.53,-6.66,-4.92],up:.07}}];
+ceil:{slab:[7.11,9.53,-6.66,-4.92],up:.07}},
+{name:'الغرفة التانية',h:2.88,top:2.95,at:[6.85,-6.92],dir:[0,-1],walls:[ // the room on the right of the lobby: 4.00 from the door wall to the wall facing it, by 4.50, measured; ceiling as the living room (user), not measured here
+  // furniture sizes from IKEA's site, except the bedside chests (from memory); where each piece stands, the curtain, AC, switches and the ceiling "~" from photos
+  {name:'حيطة الباب',len:4.50,items:[
+    {t:'door',x:.26,w:.99,h:2.13,y:0,name:'الباب'}, // frame 0.19 from the corner, measured inside; door 1.13 outside the frame, measured in the lobby
+    {t:'plate',x:1.50,y:1.36,w:.085,h:.085},{t:'plate',x:1.605,y:1.36,w:.085,h:.085},{t:'plate',x:1.71,y:1.36,w:.085,h:.085,red:1},{t:'plate',x:1.815,y:1.36,w:.085,h:.085},{t:'socket',x:1.92,y:1.36,w:.085,h:.085,name:'مفاتيح وفيش'}],
+   furn:[{t:'desk',x:2.30,w:1.05,off:.02,d:.50,h:.75,name:'مكتب MICKE'},{t:'block',x:2.30,y:.75,w:1.05,h:.65,off:.02,d:.16},{t:'desk',x:3.38,w:1.05,off:.02,d:.50,h:.75,name:'مكتب MICKE'},{t:'block',x:3.38,y:.75,w:1.05,h:.65,off:.02,d:.16}],
+   dims:[{x:0,y:2.32,w:.19},{x:.19,y:2.32,w:1.13},{x:1.32,y:2.32,w:3.18}],
+   spots:[[.30,.28],[1.60,.28],[2.90,.28],[4.20,.28]]},
+  {name:'حيطة الشباك',len:4.00,items:[
+    {t:'window',x:1.56,y:1.19,w:.88,h:.88,name:'شباك'}], // outer 1.00 x 1.00, 1.50 from each corner, measured; sill 1.13 as the living room window (user)
+   furn:[{t:'curtain',x:1.15,y:.08,w:2.10,h:2.62,off:.04,d:.08,c:'#e6dcc8',c2:'#d6cbb5',name:'ستارة'},{t:'daybed',x:1.89,w:2.09,off:.13,d:.89,h:.83,name:'سرير HEMNES'}],
+   dims:[{x:0,y:2.42,w:1.50},{x:1.50,y:2.42,w:1.00},{x:2.50,y:2.42,w:1.50}],
+   spots:[[2.0,.28]]},
+  {name:'الحيطة اللي قصاد الباب',len:4.50,
+   furn:[{t:'block',x:1.30,w:.40,off:.02,d:.48,h:.55,name:'كومودينو'},{t:'block',x:1.72,w:.40,off:.02,d:.48,h:.55},{t:'wardrobe',x:2.14,w:1.17,off:.02,d:.50,h:1.90,mir:1,name:'دولاب BRIMNES'}],
+   spots:[[.30,.28],[1.60,.28],[2.90,.28],[4.20,.28]]},
+  {name:'حيطة التكييف',len:4.00,items:[{t:'ac',x:1.88,y:2.40,w:.95,h:.33,name:'تكييف Gree'}],
+   furn:[{t:'loft',x:.02,w:2.09,off:.02,d:.99,h:1.16,name:'سرير KURA'},{t:'wardrobe',x:2.13,w:1.17,off:.02,d:.50,h:1.90,mir:1,name:'دولاب BRIMNES'}],
+   spots:[[2.0,.28]]}
+],
+// "~" from photos: a gypsum band with the spots round a recess; inside it two arms come off the AC-wall side, each ending in a wider head, like a T on its side
+ceil:{rec:[7.40,10.30,-10.87,-7.47],bars:[[8.005,8.555,-8.57,-7.47],[7.83,8.73,-9.02,-8.57],[9.145,9.695,-8.57,-7.47],[8.97,9.87,-9.02,-8.57]]}},
+{name:'غرفة الماستر',h:2.88,top:2.95,at:[4.47,-11.41],dir:[0,1],walls:[ // the room on the left of the lobby: 4.50 x 4.50 measured; ceiling as the living room (user), not measured here. Only the shell is drawn: furniture and ceiling decor still to come from the photos
+  // which wall carries which window is worked out, not stated: they are the two outside walls, and the second window's left corner is the one it shares with the bed wall
+  {name:'حيطة البابين',len:4.50,items:[
+    {t:'door',x:1.58,w:.73,h:2.13,y:0,name:'باب حمام غرفة الماستر'}, // 1.51 from the far corner, calculated and agreed by the user | bathroom door 0.87 outside the frame, measured
+    {t:'door',x:3.25,w:.99,h:2.13,y:0,name:'باب الغرفة'}], // 0.80 between the two frames | room door 1.13 outside the frame | 0.19 to the corner, all measured
+   dims:[{x:0,y:2.32,w:1.51},{x:1.51,y:2.32,w:.87},{x:2.38,y:2.32,w:.80},{x:3.18,y:2.32,w:1.13},{x:4.31,y:2.32,w:.19}]},
+  {name:'الحيطة اللي ناحية المطبخ',len:4.50,items:[]},
+  {name:'حيطة شباك السرير',len:4.50,items:[
+    {t:'window',x:1.36,y:1.19,w:.88,h:.88,name:'شباك ورا السرير'}], // 2.20 measured from the right corner | window 1.00 x 1.00 | 1.30 calculated; sill 1.13 as every room window (user)
+   dims:[{x:0,y:2.42,w:1.30},{x:1.30,y:2.42,w:1.00},{x:2.30,y:2.42,w:2.20}]},
+  {name:'حيطة الشباك التاني',len:4.50,items:[
+    {t:'window',x:1.90,y:1.19,w:.88,h:.88,name:'الشباك التاني'}], // 1.84 measured from the corner shared with the bed wall | window 1.00 x 1.00 | 1.66 calculated
+   dims:[{x:0,y:2.42,w:1.84},{x:1.84,y:2.42,w:1.00},{x:2.84,y:2.42,w:1.66}]}
+]}];
 const $=i=>document.getElementById(i),cv=$('c'),gl=cv.getContext('webgl',{antialias:true});
 const T=.25,hex=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)/255);
 const C={wall:hex('#d9c9b0'),top:hex('#8f7f6a'),trim:hex('#ffffff'),floor:hex('#ddd5c8'),ac:hex('#fafafa'),dark:hex('#2a2421'),line:hex('#b3261e'),grey:hex('#a9aeb2')};
@@ -255,7 +291,7 @@ const items={frame,
   shower:i=>{const c=hex('#c3c8cb');box(i.x,i.y+.02,.01,i.w,.04,.06,c);box(i.x+.02,i.y-.03,.05,.03,.06,.12,c);box(i.x+.03,i.y+.05,.03,.012,i.h-.16,.012,C.grey);box(i.x+.03,i.y+i.h-.12,.01,.03,.12,.07,c);box(i.x,i.y+i.h-.02,.08,.09,.025,.10,c)},
   wc:i=>{const c=hex('#f6f6f4'),e=hex('#dcdcd8');box(i.x+.01,.38,.01,i.w-.02,i.h-.38,.18,c);box(i.x+.05,0,.01,i.w-.10,.36,.56,c);box(i.x,.36,.17,i.w,.05,.42,c);box(i.x+.05,.36,.59,i.w-.10,.05,.07,c);box(i.x+.07,.41,.24,i.w-.14,.003,.32,e);box(i.x+.01,.42,.19,i.w-.02,.40,.03,e)},
   vent:i=>{box(i.x,i.y,i.off,i.w,i.h,i.w,C.trim);box(i.x+.05,i.y-.003,i.off+.05,i.w-.1,.004,i.w-.1,C.grey)},
-  curtain:i=>{const n=26,a=hex('#6d6f4a'),b=hex('#5a5c3c');for(let k=0;k<n;k++)box(i.x+k*i.w/n,i.y,.05,i.w/n,i.h,k%2?.05:.09,k%2?b:a);box(i.x-.28,i.y+i.h-.05,.08,i.w+.56,.025,.025,hex('#b79a62'))},
+  curtain:i=>{const n=26,a=hex(i.c||'#6d6f4a'),b=hex(i.c2||'#5a5c3c');for(let k=0;k<n;k++)box(i.x+k*i.w/n,i.y,.05,i.w/n,i.h,k%2?.05:.09,k%2?b:a);box(i.x-.28,i.y+i.h-.05,.08,i.w+.56,.025,.025,hex('#b79a62'))},
   desk:i=>{const c=hex('#f2f1ee');box(i.x,i.h-.13,i.off,i.w,.13,i.d,c);box(i.x,0,i.off,.03,i.h-.13,i.d,c);box(i.x+i.w-.03,0,i.off,.03,i.h-.13,i.d,c)},
   shelf:(i,tv)=>{const c=hex('#241d1a'),n=i.cols,q=.03,cw=(i.w-q)/n,rh=(i.h-q)/4,b=hex('#b9ad98'),z=i.off;
     for(let k=0;k<=4;k++)if(!tv||k<2||k>3)box(i.x,k*rh,z,i.w,q,i.d,c);else box(i.x,k*rh,z,cw+q,q,i.d,c);
@@ -279,6 +315,10 @@ const items={frame,
       tri(z,R(0,0,1));tri(-T,R(0,0,-1));const q=[L(...A,z),L(...B,z),L(...B,-T),L(...A,-T)],n=R(s*.707,-.707,0);quad(q,n,c);quad([...q].reverse(),n,c)}},
   tray:i=>{const n=14,r=i.w,c=hex('#f3f1e8'),e=hex('#dedbd0');for(let k=0;k<n;k++){const a=k*r/n,m=a+r/n/2,d=Math.sqrt(r*r-m*m),x=i.flip?i.x+r-a-r/n:i.x+a;box(x,0,i.off,r/n,i.h,d,c);if(d>.12)box(x,i.h,i.off+.04,r/n,.004,d-.09,e)}}, // low white quarter-round shower tray in a corner: w = both straight sides; flip:1 = the corner is at its right end
   freezer:i=>{box(i.x,0,i.off,i.w,i.h-.05,i.d,hex('#f4f4f2'));box(i.x-.005,i.h-.05,i.off-.005,i.w+.01,.05,i.d+.01,hex('#fbfbfa'))}, // white chest freezer
+  block:i=>box(i.x,i.y||0,i.off||0,i.w,i.h,i.d,hex(i.c||'#f2f1ee')), // plain box, for simple furniture
+  wardrobe:i=>{const z=i.off,n=i.n||3,dw=i.w/n;box(i.x,0,z,i.w,i.h,i.d,hex('#f4f3ef'));for(let k=1;k<n;k++)box(i.x+k*dw-.004,.08,z+i.d,.008,i.h-.10,.003,C.grey);if(i.mir!=null)box(i.x+i.mir*dw+.04,.25,z+i.d,dw-.08,i.h-.50,.004,hex('#b9c4c6'))}, // white wardrobe with n doors; mir = which door carries the mirror
+  daybed:i=>{const z=i.off,c=hex('#f4f3ef');box(i.x,0,z,i.w,.42,i.d,c);box(i.x,.42,z,i.w,i.h-.42,.04,c);for(const x of[i.x,i.x+i.w-.04])box(x,.42,z,.04,i.h-.42,i.d,c);box(i.x+.04,.42,z+.04,i.w-.08,.14,i.d-.06,hex('#e9e6df'));for(let k=0;k<3;k++)box(i.x+.06+k*(i.w-.12)/3,.06,z+i.d,(i.w-.12)/3-.02,.30,.004,hex('#e2dfd8'))}, // day-bed with a high back, two ends and three drawers
+  loft:i=>{const z=i.off,p=hex('#d9b98a'),w=hex('#f4f3ef'),l=.045;for(const x of[i.x,i.x+i.w-l])for(const y of[z,z+i.d-l])box(x,0,y,l,i.h,l,p);box(i.x,.83,z,i.w,.10,i.d,p);box(i.x+.03,.93,z+.03,i.w-.06,.10,i.d-.06,hex('#e9e6df'));box(i.x,.93,z,i.w,i.h-.93,.02,w);for(const x of[i.x,i.x+i.w-.02])box(x,.93,z,.02,i.h-.93,i.d,w);box(i.x,.93,z+i.d-.02,i.w*.6,i.h-.93,.02,w)}, // loft bed: pine frame, bed base 0.83 up, white panels
   skirt:i=>box(i.x,0,0,i.w,i.h,.015,hex('#3d2f28')),
   tile:i=>{const z=i.z||.01;box(i.x,0,0,i.w,i.h,z,hex(i.c||'#d8d6d1'));box(i.x,i.band??i.h*.72,z,i.w,.05,.006,C.dark)}, // band = height of the border strip, default 72% up; z = thickness, raised for a panel laid over another
   vanity:i=>{box(i.x,i.y,.01,i.w,i.h,i.d,hex('#f1f0ec'));box(i.x-.01,i.y+i.h,.01,i.w+.02,.06,i.d+.02,hex('#fbfbf9'));box(i.x+.03,i.y+i.h*.5-.004,.01+i.d,i.w-.06,.008,.004,C.grey)}, // white wall-hung basin unit with two drawers
@@ -313,6 +353,12 @@ else if(ROOM.ceil?.tray)grp(()=>{const N0=[0,-1,0],{tray:a,inner:b,mid:m}=ROOM.c
   const ring=(o,i,y,c)=>{for(const[x,X,z,Z]of[[o[0],o[1],o[2],i[2]],[o[0],o[1],i[3],o[3]],[o[0],i[0],i[2],i[3]],[i[1],o[1],i[2],i[3]]])quad([[x,y,z],[X,y,z],[X,y,Z],[x,y,Z]],N0,c)};
   const side=(r,y,Y)=>{const q=[[r[0],r[2]],[r[1],r[2]],[r[1],r[3]],[r[0],r[3]]];q.forEach((p,i)=>{const w=q[(i+1)%4],k=[[p[0],y,p[1]],[w[0],y,w[1]],[w[0],Y,w[1]],[p[0],Y,p[1]]];quad(k,N0,sd);quad([...k].reverse(),N0,sd)})};
   ring(bx,a,H,soff);side(a,H,m);ring(a,b,m,hex('#cfc3b1'));side(b,m,ROOM.top);quad([[b[0],ROOM.top,b[2]],[b[1],ROOM.top,b[2]],[b[1],ROOM.top,b[3]],[b[0],ROOM.top,b[3]]],N0,hex('#c6b9a6'));
+},{f:1,lo:H});
+else if(ROOM.ceil?.rec)grp(()=>{const N0=[0,-1,0],{rec:a,bars}=ROOM.ceil,T0=ROOM.top||H+.07,soff=hex('#d9cebd'),sd=hex('#a3967f'); // gypsum band round a recess, with flat shapes left at band level inside it
+  for(const[x,X,z,Z]of[[bx[0],bx[1],bx[2],a[2]],[bx[0],bx[1],a[3],bx[3]],[bx[0],a[0],a[2],a[3]],[a[1],bx[1],a[2],a[3]]])quad([[x,H,z],[X,H,z],[X,H,Z],[x,H,Z]],N0,soff);
+  const side=r=>{const q=[[r[0],r[2]],[r[1],r[2]],[r[1],r[3]],[r[0],r[3]]];q.forEach((p,i)=>{const w=q[(i+1)%4],k=[[p[0],H,p[1]],[w[0],H,w[1]],[w[0],T0,w[1]],[p[0],T0,p[1]]];quad(k,N0,sd);quad([...k].reverse(),N0,sd)})};
+  side(a);quad([[a[0],T0,a[2]],[a[1],T0,a[2]],[a[1],T0,a[3]],[a[0],T0,a[3]]],N0,hex('#c6b9a6'));
+  for(const r of bars||[]){quad([[r[0],H,r[2]],[r[1],H,r[2]],[r[1],H,r[3]],[r[0],H,r[3]]],N0,soff);side(r)}
 },{f:1,lo:H});
 else if(ROOM.ceil)grp(()=>{ // drawn only when the eye is below the ceiling
   const k=ROOM.ceil,X=pts[1][0],Z=pts[2][1],b=k.border,U=H+k.up,N0=[0,-1,0],soff=hex('#d9cebd'),up=hex('#c2b4a1'),lip=hex('#eadfcb'),glow=hex('#fff0c4');
