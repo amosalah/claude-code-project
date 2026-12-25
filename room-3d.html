@@ -187,7 +187,23 @@ ceil:{tray:[.60,4.90,-2.90,-.85],mid:2.915,inner:[1.55,3.95,-2.35,-1.40]}},
     {t:'tile',x:0,w:1.34,y:0,h:1.79,c:'#cdbfa9'},{t:'mirror',x:.42,w:.44,y:1.15,h:.62,name:'مراية'},{t:'vanity',x:.33,w:.62,y:.28,h:.50,d:.44,name:'حوض'}], // tile 1.79 high, measured; its width, the mirror, and the unit's height and depth "~" from photos
    dims:[{x:0,y:2.32,w:.33},{x:.33,y:2.32,w:.62},{x:.95,y:2.32,w:.39},{x:1.15,y:0,h:1.79}]},
   {name:'الحيطة اليمين',len:1.41,x0:0,x1:1.16} // continues the living room switch wall: 4.66 from the library wall to this corner, measured, so 4.66 - 3.25 = 1.41 here
-]}];
+]},
+{name:'موزع الغرف',h:2.85,at:[6.60,-6.93],dir:[-1,0],walls:[ // behind the gypsum opening: 1.88 wide x 1.90 deep, ceiling 2.85 to the gypsum, all measured
+  {name:'حيطة فتحة الجبس من جوه',len:1.88,t:.01,holes:[{x:.625,w:1.23,h:2.42}],items:[ // 0.54 from the second room's corner to the gypsum trim, measured; trim and opening then run 1.34 to the big room's door wall, with no corner on that side (user, and photo). t:.01 = only a skin, the wall itself belongs to the inner corridor
+    {t:'arch',x:.625,y:0,w:1.23,h:2.42,b:.085,ch:.28,np:1,name:'فتحة الجبس'}],
+   dims:[{x:0,y:2.64,w:.54},{x:.54,y:2.64,w:1.34}]},
+  {name:'حيطة باب الغرفة الكبيرة',len:1.90,items:[ // 0.60 | door 1.13 outside the frame | 0.17; the 0.17 is calculated, the rest measured
+    {t:'door',x:.67,w:.99,h:2.13,y:0,name:'باب الغرفة الكبيرة'}],
+   dims:[{x:0,y:2.32,w:.60},{x:.60,y:2.32,w:1.13},{x:1.73,y:2.32,w:.17}],
+   spots:[[.40,.40],[1.50,.40]]},
+  {name:'الحيطة اللي قصاد الفتحة',len:1.88}, // plain in the photos; nothing surveyed on it
+  {name:'حيطة باب الغرفة التانية',len:1.90,items:[ // measured from the opening-wall corner: 0.18 | door 1.13 outside the frame | 0.59; listed here from the far corner
+    {t:'door',x:.66,w:.99,h:2.13,y:0,name:'باب الغرفة التانية'}],
+   dims:[{x:0,y:2.32,w:.59},{x:.59,y:2.32,w:1.13},{x:1.72,y:2.32,w:.18}],
+   spots:[[.40,.40],[1.50,.40]]}
+],
+// "~" from photos: a square gypsum panel dropped below the ceiling, with a spot near each corner
+ceil:{slab:[4.82,6.50,-8.73,-7.03],up:.07}}];
 const $=i=>document.getElementById(i),cv=$('c'),gl=cv.getContext('webgl',{antialias:true});
 const T=.25,hex=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)/255);
 const C={wall:hex('#d9c9b0'),top:hex('#8f7f6a'),trim:hex('#ffffff'),floor:hex('#ddd5c8'),ac:hex('#fafafa'),dark:hex('#2a2421'),line:hex('#b3261e'),grey:hex('#a9aeb2')};
@@ -237,8 +253,8 @@ const items={frame,
   hatch:i=>{box(i.x,i.y,.006,i.w,i.h,.006,C.dark);box(i.x+.01,i.y+.01,.012,i.w-.02,i.h-.02,.004,C.ac)},
   steel:i=>{const c=hex('#4a2a22');box(i.x,0,0,i.w,i.h,.03,c);box(i.x+.04,.01,.03,i.w-.08,i.h-.05,.02,hex('#5c352b'));box(i.x+.07,.98,.05,.04,.24,.012,C.grey);box(i.x+.07,1.12,.06,.13,.02,.04,C.grey)},
   panel:i=>{box(i.x,i.y,0,i.w,i.h,.012,hex('#b9bdb4'));box(i.x+.06,i.y+.08,.012,i.w-.12,i.h-.14,.01,hex('#c8ccc3'));box(i.x+.08,i.y+i.h*.5,.022,.04,.03,.006,hex('#2f6db5'))},
-  arch:i=>{const b=i.b,z=.03,c=C.trim,h=i.h,X=i.x+i.w,k=i.ch;box(i.x-b,0,0,b,h+b,z,c);box(X,0,0,b,h+b,z,c);box(i.x,h,0,i.w,b,z,c); // white gypsum trim round an opening, with cut top corners
-    for(const[x,s]of[[i.x,1],[X,-1]]){const A=[x,h-k],B=[x+s*k,h],tri=(zz,n)=>{const p=[L(...A,zz),L(...B,zz),L(x,h,zz)];quad([...p,p[2]],n,c);quad([p[2],p[1],p[0],p[0]],n,c)};
+  arch:i=>{const b=i.b,z=.03,c=C.trim,h=i.h,X=i.x+i.w,k=i.ch;box(i.x-b,0,0,b,h+b,z,c);box(X,0,0,b,h+b,z,c);box(i.x,h,0,i.w,b,z,c); // white gypsum trim round an opening, with cut top corners; np:1 = trim only, for the other face of a wall whose corners are already drawn
+    if(!i.np)for(const[x,s]of[[i.x,1],[X,-1]]){const A=[x,h-k],B=[x+s*k,h],tri=(zz,n)=>{const p=[L(...A,zz),L(...B,zz),L(x,h,zz)];quad([...p,p[2]],n,c);quad([p[2],p[1],p[0],p[0]],n,c)};
       tri(z,R(0,0,1));tri(-T,R(0,0,-1));const q=[L(...A,z),L(...B,z),L(...B,-T),L(...A,-T)],n=R(s*.707,-.707,0);quad(q,n,c);quad([...q].reverse(),n,c)}},
   skirt:i=>box(i.x,0,0,i.w,i.h,.015,hex('#3d2f28')),
   tile:i=>{box(i.x,0,0,i.w,i.h,.01,hex(i.c||'#d8d6d1'));box(i.x,i.h*.72,.01,i.w,.05,.006,C.dark)},
