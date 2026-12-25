@@ -88,7 +88,6 @@ ceil:{border:.63,up:.07,lip:.03,x:{at:[.95,3.40],len:1.15,w:.9,arm:.22,notch:.38
   {name:'حيطة باب الغرفة',len:4.00,items:[
     {t:'door',x:.15,w:.99,h:2.13,y:0,name:'باب الغرفة الخارجية'},
     {t:'door',x:1.88,w:1.06,h:2.13,y:0,name:'باب الصالة'}, // outer trim 1.20 wide, 0.60 after the outer room door trim, measured; height "~" as the others
-    {t:'skirt',x:1.21,w:.60,y:0,h:.08},
     {t:'tile',x:3.01,w:.99,y:0,h:1.77}, // tile, mirror and basin mirror and basin "~" from photo; tile 0.99 x 1.77 measured
     {t:'mirror',x:3.27,w:.55,y:1.07,h:.75,name:'مراية'},
     {t:'sink',x:3.22,w:.65,y:.78,h:.06,name:'حوض'}],
@@ -103,7 +102,7 @@ ceil:{border:.63,up:.07,lip:.03,x:{at:[.95,3.40],len:1.15,w:.9,arm:.22,notch:.38
     {t:'steel',x:.86,w:1.16,h:2.20,y:0,name:'باب الشقة'}, // steel door, thin frame, measured outside to outside
     {t:'panel',x:2.56,w:.35,y:1.30,h:.70,name:'لوحة الكهربا'}, // 0.54 after the door, 1.09 before the store corner, top 0.95 below ceiling, measured
     {t:'plate',x:2.63,w:.10,y:2.02,h:.17,name:'جرس'}, // about 0.02 above the panel (told on site); size "~" from photo
-    {t:'skirt',x:0,w:.86,y:0,h:.08},{t:'skirt',x:2.02,w:1.98,y:0,h:.08}],
+    ],
    // right of the flat door: shoe cabinet 0.60 x 0.30 x 1.30, measured (IKEA BRUSALI, listed 0.61 wide) and a low TROFAST frame 0.99 x 0.44 x 0.56; the frame's size from IKEA; it ends 0.37 before the store wall, measured; the shoe cabinet is drawn touching it, "~" from photos
    furn:[{t:'block',x:2.04,w:.60,off:.01,d:.30,h:1.30,c:'#4b2e22',name:'جزامة'},
     {t:'block',x:2.07,w:.54,y:1.07,off:.30,d:.012,h:.19,c:'#2a1a13'}, // open shelf at the top
@@ -157,25 +156,25 @@ ceil:{slab:[5.83,7.27,-4.56,-2.93],up:.08}},
   // mouldings, AC, curtain, sockets and all furniture "~" from photos
   {name:'حيطة المكتبة',len:5.50,items:[
     {t:'frame',x:.32,y:.88,w:.84,h:1.42},{t:'frame',x:1.45,y:.86,w:2.60,h:1.46},{t:'frame',x:1.68,y:1.08,w:2.14,h:1.02},{t:'frame',x:4.34,y:.88,w:.84,h:1.42},
-    {t:'ac',x:3.40,y:2.38,w:.95,h:.33,name:'تكييف Gree'},{t:'socket',x:5.05,y:.62,w:.085,h:.085},{t:'socket',x:5.155,y:.62,w:.085,h:.085,name:'فيشتين'},{t:'skirt',x:0,w:5.50,y:0,h:.10}], // two sockets side by side: the nearer one's edge is 0.26 from the curtain-wall corner, measured; height and the 0.02 gap "~" from photo
+    {t:'ac',x:3.40,y:2.38,w:.95,h:.33,name:'تكييف Gree'},{t:'socket',x:5.05,y:.72,w:.085,h:.085},{t:'socket',x:5.155,y:.72,w:.085,h:.085,name:'فيشتين'}], // two sockets side by side: the nearer one's edge is 0.26 from the curtain-wall corner, measured; bottom edge 0.72 as the two sockets behind them in the outer room (the user's word, not measured); the 0.02 gap as in the outer room
    furn:[{t:'desk',x:.87,w:.73,off:.02,d:.50,h:.75,name:'مكتب'},{t:'shelf',x:1.63,w:1.49,off:.02,d:.39,h:1.49,cols:4,name:'مكتبة'},{t:'tvunit',x:3.12,w:1.49,off:.02,d:.39,h:1.49,name:'مكتبة التلفزيون'}], // both shelves together 2.98 long, 1.63 from the door wall, measured
    dims:[{x:0,y:2.42,w:1.63},{x:1.63,y:2.42,w:2.98},{x:4.61,y:2.42,w:.89},{x:5.24,y:.38,w:.26}],
    spots:[[.35,.33],[2.75,.33],[5.15,.33]]},
   {name:'حيطة الستارة',len:3.25,items:[
-    {t:'frame',x:.15,y:.88,w:.80,h:1.42},{t:'frame',x:2.30,y:.88,w:.80,h:1.42},{t:'skirt',x:0,w:3.25,y:0,h:.10},
+    {t:'frame',x:.15,y:.88,w:.80,h:1.42},{t:'frame',x:2.30,y:.88,w:.80,h:1.42},
     {t:'window',x:1.21,y:1.19,w:.88,h:.88,name:'شباك'}], // outer 1.00 x 1.00, 1.15 from the library wall (user's figure; site readings were 1.12 and 1.08, 0.05 short of 3.25); sill 1.13 assumed as in the outer room
    dims:[{x:0,y:2.42,w:1.15},{x:1.15,y:2.42,w:1.00},{x:2.15,y:2.42,w:1.10}],
    furn:[{t:'curtain',x:.68,y:.08,w:1.88,h:2.70,off:.05,d:.09,name:'ستارة'},{t:'sofa',x:.50,w:2.18,off:.17,d:.88,h:.88,name:'كنبة'},{t:'table',x:1.50,w:.55,off:1.40,d:.90,h:.45,c:'#cdb893',name:'ترابيزة قهوة'}],
    spots:[[1.625,.33]]},
-  {name:'حيطة الكنبة',len:5.50,gap:3.85,items:[ // wall is 3.85 long, then a 1.65 opening up to the corridor-door wall, measured
-    {t:'frame',x:.15,y:.88,w:.68,h:1.42},{t:'frame',x:1.00,y:.86,w:1.70,h:1.46},{t:'frame',x:1.22,y:1.08,w:1.26,h:1.02},{t:'frame',x:2.88,y:.88,w:.80,h:1.42},{t:'skirt',x:0,w:3.85,y:0,h:.10}],
+  {name:'حيطة الكنبة',len:5.50,gap:3.81,items:[ // then a 1.69 opening up to the corridor-door wall, the same as the corridor's width behind it (user, 26 Dec; it was 1.65, read 1.68). The wall itself read 3.85 on site; drawn 3.81 so the room still closes at 5.50
+    {t:'frame',x:.15,y:.88,w:.68,h:1.42},{t:'frame',x:1.00,y:.86,w:1.70,h:1.46},{t:'frame',x:1.22,y:1.08,w:1.26,h:1.02},{t:'frame',x:2.88,y:.88,w:.80,h:1.42}],
    furn:[{t:'sofa',x:1.12,w:2.18,off:.05,d:.88,h:.88,name:'كنبة'}],
-   dims:[{x:0,y:2.50,w:3.85},{x:3.85,y:2.50,w:1.65}],
+   dims:[{x:0,y:2.50,w:3.81},{x:3.81,y:2.50,w:1.69}],
    spots:[[.35,.33],[2.75,.33],[5.15,.33]]},
   {name:'حيطة باب الطرقة',len:3.25,items:[
     {t:'door',x:1.96,w:1.06,h:2.13,y:0,name:'باب الطرقة'}, // outer trim 1.20 x 2.20, 0.16 from the right corner (read 0.18 on site, kept 0.16 to match the corridor side)
     {t:'socket',x:1.135,y:1.386,w:.085,h:.085},{t:'socket',x:1.24,y:1.386,w:.085,h:.085},{t:'plate',red:1,x:1.345,y:1.386,w:.085,h:.085},{t:'plate',x:1.45,y:1.386,w:.085,h:.085},{t:'plate',x:1.555,y:1.386,w:.085,h:.085,name:'مفاتيح وفيش'}, // nearest one 0.25 from door trim, 0.02 gaps, bottom edge 1.386, measured
-    {t:'skirt',x:0,w:1.89,y:0,h:.10}],
+    ],
    furn:[{t:'table',x:-.32,w:2.01,off:.15,d:1.05,h:.74,c:'#2b2522',name:'ترابيزة سفرة'}, // 2 m closed, end 0.20 from the door trim, 0.15 off the wall, measured; width "~"
     {t:'chair',x:.55,w:.43,off:.04,d:.45,h:1.0,b:0},{t:'chair',x:1.08,w:.43,off:.04,d:.45,h:1.0,b:0},{t:'chair',x:.50,w:.43,off:1.08,d:.45,h:1.0,b:1},{t:'chair',x:1.05,w:.43,off:1.08,d:.45,h:1.0,b:1},{t:'chair',x:1.56,w:.43,off:.46,d:.43,h:1.0,b:2}],
    dims:[{x:0,y:2.42,w:1.89},{x:1.89,y:2.42,w:1.20},{x:3.09,y:2.42,w:.16},{x:2.49,y:0,h:2.20},{x:1.64,y:1.62,w:.25},{x:1.3875,y:0,h:1.386}],
@@ -183,7 +182,7 @@ ceil:{slab:[5.83,7.27,-4.56,-2.93],up:.08}},
 ],
 // two-step recess, "~" from photos: outer opening then a smaller one in the middle
 ceil:{tray:[.60,4.90,-2.90,-.85],mid:2.915,inner:[1.55,3.95,-2.35,-1.40]}},
-{name:'الطرقة الداخلية',yaw:.62,h:2.88,at:[3.81,-3.50],dir:[0,-1],floor:[[3.56,5.50,-6.93,-3.75],[5.50,7.09,-6.93,-4.91]],walls:[ // L-shaped: 1.69 wide, measured inside before the kitchen opening (the living room side keeps its opening at 1.65), then it widens to the right; 6.43 from the library wall to the end wall; ceiling 2.88 to the gypsum; all measured
+{name:'الطرقة الداخلية',yaw:.62,h:2.88,at:[3.81,-3.50],dir:[0,-1],floor:[[3.56,5.50,-6.93,-3.75],[5.50,7.09,-6.93,-4.91]],walls:[ // L-shaped: 1.69 wide, measured inside before the kitchen opening (the living room's opening is the same 1.69), then it widens to the right; 6.43 from the library wall to the end wall; ceiling 2.88 to the gypsum; all measured
   {name:'حيطة المطبخ',len:3.18,x0:.25,holes:[{x:1.04,w:1.07,h:2.25}],items:[ // 1.04 | kitchen opening 1.07 with no door, 2.25 high | 1.07; the last 1.07 is calculated, the rest measured
     {t:'open',x:1.04,y:0,w:1.07,h:2.25,name:'فتحة المطبخ'}],
    dims:[{x:0,y:2.45,w:1.04},{x:1.04,y:2.45,w:1.07},{x:2.11,y:2.45,w:1.07},{x:1.575,y:0,h:2.25}]},
@@ -193,8 +192,8 @@ ceil:{tray:[.60,4.90,-2.90,-.85],mid:2.915,inner:[1.55,3.95,-2.35,-1.40]}},
    dims:[{x:0,y:2.64,w:.85},{x:.85,y:2.64,w:1.40},{x:2.25,y:2.64,w:.78},{x:.935,y:1.30,w:1.23},{x:1.55,y:0,h:2.42}]},
   {name:'حيطة باب حمام الصالة',len:1.77,items:[ // 0.17 from the end-wall corner | door 0.85 outside the frame, measured | 0.75 calculated; door height and colour "~" as the others
     {t:'door',x:.24,w:.71,h:2.13,y:0,name:'باب حمام الصالة'},
-    {t:'tile',x:1.02,w:.75,y:0,h:1.79,c:'#cdbfa9'},{t:'plate',x:1.12,y:1.36,w:.085,h:.085}], // mosaic tile patch and one switch "~" from photos; tile height taken as on the basin wall
-   dims:[{x:0,y:2.32,w:.17},{x:.17,y:2.32,w:.85},{x:1.02,y:2.32,w:.75}]},
+    {t:'tile',x:1.02,w:.75,y:0,h:1.79,c:'#cdbfa9'},{t:'plate',x:1.37,y:1.36,w:.085,h:.085,name:'مفتاح'}], // switch 0.35 from the door frame, bottom edge 1.36, measured; mosaic tile patch "~" from photos, its height taken as on the basin wall
+   dims:[{x:0,y:2.32,w:.17},{x:.17,y:2.32,w:.85},{x:1.02,y:2.32,w:.75},{x:1.02,y:1.56,w:.35},{x:1.41,y:0,h:1.36}]},
   {name:'حيطة الحوض',len:1.34,x1:1.34,turn:-1,ts:1,items:[ // ts:1 = keep this wall in the top view // back of the first bathroom. 0.33 | basin unit 0.62 | 0.36, measured from the bathroom-door corner; the wall read 1.32 and the user set 1.34, so that 1.69 + 1.34 = 3.03
     {t:'tile',x:0,w:1.34,y:0,h:1.79,c:'#cdbfa9'},{t:'mirror',x:.42,w:.44,y:1.15,h:.62,name:'مراية'},{t:'vanity',x:.33,w:.62,y:.26,h:.58,d:.44,name:'حوض'}], // tile 1.79 high, basin top 0.90 above the floor and 0.26 clear under the unit, all measured; the tile's width, the mirror and the unit's depth "~" from photos
    dims:[{x:0,y:2.32,w:.33},{x:.33,y:2.32,w:.62},{x:.95,y:2.32,w:.39},{x:1.15,y:0,h:1.79}]},
@@ -218,9 +217,10 @@ ceil:{tray:[.60,4.90,-2.90,-.85],mid:2.915,inner:[1.55,3.95,-2.35,-1.40]}},
 ceil:{slab:[4.82,6.50,-8.73,-7.03],up:.07}},
 {name:'حمام الصالة',yaw:2.5,h:2.57,at:[7.09,-4.90],dir:[0,-1],fc:'#cfc6b6',floor:[7.09,9.80,-6.93,-4.90],walls:[ // the brown mosaic bathroom off the inner corridor: 2.46 from the door wall to the wall facing it, by 1.78; ceiling 2.57 to the gypsum; all measured. It lines up with the wide part of the corridor
   // mosaic tile, its dark bands and every fixture "~" from photos, except where a line says measured
-  {name:'حيطة الباب',len:1.78,items:[{t:'tile',x:0,w:1.78,y:0,h:2.57,band:1.27,c:'#d8cfbd'},{t:'tile',x:.40,w:.33,y:0,h:2.57,band:1.27,c:'#4a3a30',z:.013},
+  {name:'حيطة الباب',len:1.78,items:[{t:'tile',x:0,w:1.78,y:0,h:2.57,band:1.27,c:'#d8cfbd'},{t:'tile',x:.57,w:.33,y:0,h:2.57,band:1.27,c:'#4a3a30',z:.013},
+    {t:'plate',x:.215,y:1.40,w:.085,h:.085},{t:'socket',x:.32,y:1.40,w:.085,h:.085,name:'مفاتيح وفيشة'},{t:'plate',x:.425,y:1.40,w:.085,h:.085}, // three in a row, the nearest 0.25 from the door frame, measured; bottom edge 1.40 (first said 1.39); the dark stripe runs beside and behind the frame, from photos
     {t:'door',x:.83,w:.71,h:2.13,y:0,name:'باب الحمام'}], // frame 0.17 from the near corner, measured inside; door 0.85 outside the frame, measured from the corridor; the 0.76 is calculated
-   dims:[{x:0,y:2.32,w:.76},{x:.76,y:2.32,w:.85},{x:1.61,y:2.32,w:.17}]},
+   dims:[{x:0,y:2.32,w:.76},{x:.76,y:2.32,w:.85},{x:1.61,y:2.32,w:.17},{x:.51,y:1.62,w:.25},{x:.17,y:0,h:1.40}]},
   {name:'الحيطة اللي قصاد الشباك',len:2.46,items:[{t:'tile',x:0,w:2.46,y:0,h:2.57,band:1.27,c:'#d8cfbd'},{t:'tile',x:.55,w:.33,y:0,h:2.57,band:1.27,c:'#4a3a30',z:.013},
     {t:'vent',x:1.10,y:2.558,w:.25,h:.012,off:.76},{t:'drain',x:1.20,y:.002,w:.20,h:.004,off:.75,name:'صفاية'}],
    furn:[{t:'tray',x:1.66,w:.80,off:0,d:.80,h:.14,flip:1,name:'حوض الدش'}], // 0.80 x 0.80 along the two walls with a curved front, measured; height "~"
@@ -229,8 +229,7 @@ ceil:{slab:[4.82,6.50,-8.73,-7.03],up:.07}},
     {t:'shower',x:.38,y:.95,w:.18,h:1.10,name:'الدش'}]},
   {name:'حيطة الشباك',len:2.46,items:[{t:'tile',x:0,w:2.46,y:0,h:2.57,band:1.27,c:'#d8cfbd'},{t:'tile',x:.95,w:.33,y:0,h:2.57,band:1.27,c:'#4a3a30',z:.013},
     {t:'window',x:.86,y:1.59,w:.50,h:.54,name:'الشباك'}, // 1.04 from the heater-side corner, measured; outer 0.62 x 0.66 as in the outer room's bathroom (user); top 0.45 below the concrete = 0.38 below the gypsum, measured
-    {t:'wc',x:1.38,y:0,w:.37,h:.80,name:'القاعدة'},{t:'heater',x:1.92,y:1.72,w:.44,h:.70,name:'السخان'},
-    {t:'plate',x:1.95,y:1.36,w:.085,h:.085},{t:'socket',x:2.055,y:1.36,w:.085,h:.085,name:'مفاتيح وفيشة'},{t:'plate',x:2.16,y:1.36,w:.085,h:.085}],
+    {t:'wc',x:1.38,y:0,w:.37,h:.80,name:'القاعدة'},{t:'heater',x:1.92,y:1.72,w:.44,h:.70,name:'السخان'}],
    furn:[{t:'washer',x:1.84,w:.60,off:.03,d:.565,h:.85,c:'#9a9c9e',name:'غسالة'}], // LG 10.5/7 kg washer dryer: 0.60 x 0.85 x 0.565 from LG's specifications for that size (one Saudi listing gives 0.61 deep); where it stands "~"
    dims:[{x:0,y:2.32,w:.80},{x:.80,y:2.32,w:.62},{x:1.42,y:2.32,w:1.04},{x:.70,y:1.53,h:.66},{x:1.11,y:2.19,h:.38}],
    spots:[[.45,.40],[2.0,.40]]}
@@ -315,8 +314,8 @@ ceil:{slab:[4.82,6.48,-11.32,-9.18],up:.07}},
   {name:'حيطة الفتحة',len:2.86,t:.01,holes:[{x:.99,w:1.07,h:2.25}],items:[
     {t:'tile',x:0,w:.99,y:0,h:2.57,band:2.30,c:'#dccfb6'},{t:'tile',x:2.06,w:.80,y:0,h:2.57,band:2.30,c:'#dccfb6'},{t:'block',x:.99,y:2.25,w:1.07,h:.32,off:0,d:.01,c:'#dccfb6'},
     {t:'tile',x:0,w:.99,y:0,h:.95,band:.93,c:'#8d887e',z:.013},{t:'tile',x:2.06,w:.80,y:0,h:.95,band:.93,c:'#8d887e',z:.013},
-    {t:'plate',x:2.17,y:1.30,w:.085,h:.085},{t:'plate',x:2.275,y:1.30,w:.085,h:.085,name:'مفاتيح'}],
-   dims:[{x:0,y:2.40,w:.99},{x:.99,y:2.40,w:1.07},{x:2.06,y:2.40,w:.80}]},
+    {t:'socket',x:.215,y:1.40,w:.085,h:.085},{t:'socket',x:.32,y:1.40,w:.085,h:.085},{t:'plate',x:.425,y:1.40,w:.085,h:.085},{t:'plate',x:.53,y:1.40,w:.085,h:.085},{t:'plate',x:.635,y:1.40,w:.085,h:.085,name:'مفاتيح وفيش'}], // on the side away from the fridge, five boxes 0.02 apart; from the opening: two light switches in one box, extractor switch, AC switch, two sockets (user). The nearest is 0.27 from the opening's edge, bottom edge 1.40, measured
+   dims:[{x:0,y:2.40,w:.99},{x:.99,y:2.40,w:1.07},{x:2.06,y:2.40,w:.80},{x:.72,y:1.62,w:.27},{x:.40,y:0,h:1.40}]},
   {name:'الحيطة اللي ناحية الصالة',len:3.60,items:[
     {t:'tile',x:0,w:3.60,y:0,h:2.57,band:2.30,c:'#dccfb6'},{t:'tile',x:0,w:3.60,y:0,h:.95,band:.93,c:'#8d887e',z:.013},
     {t:'socket',x:1.55,y:1.15,w:.085,h:.085},{t:'socket',x:1.66,y:1.15,w:.085,h:.085}],
@@ -412,11 +411,15 @@ const items={frame,
   mirror:i=>{box(i.x,i.y,.01,i.w,i.h,.03,C.dark);box(i.x+.05,i.y,.04,i.w-.1,i.h,.004,hex('#b9c4c6'))},
   sink:i=>{box(i.x,i.y,.01,i.w,i.h,.45,C.dark);box(i.x+i.w*.25,i.y+i.h,.12,i.w*.5,.01,.26,hex('#6b5a45'));for(const a of[.04,i.w-.07])box(i.x+a,.25,.38,.03,i.y-.25,.03,C.grey);box(i.x+.04,.25,.03,i.w-.08,.03,.38,C.grey)},
   socket:i=>{box(i.x,i.y,0,i.w,i.h,.012,C.ac);for(const[a,b]of[[.45,.6],[.25,.3],[.65,.3]])box(i.x+i.w*a,i.y+i.h*b,.012,i.w*.1,i.h*.14,.002,C.dark)}};
+// skirting 0.10 high along every wall (user, 26 Dec): left out at doors, openings and where floor-level tiles cover the wall, so tiled rooms get none
+const skirtSpans=w=>{const a0=Math.max(0,w.x0??0),a1=Math.min(w.gap||w.len,w.x1??w.len),cut=[];for(const h of w.holes||[])cut.push([h.x,h.x+h.w]);
+  for(const i of w.items||[]){if(i.t==='door')cut.push([i.x-.07,i.x+i.w+.07]);else if(i.t==='steel'||i.t==='open'||i.t==='wtile'&&!i.from||i.t==='tile'&&!i.y)cut.push([i.x,i.x+i.w]);else if(i.t==='arch')cut.push([i.x-i.b,i.x+i.w+i.b])}
+  cut.sort((p,q)=>p[0]-q[0]);const out=[];let x=a0;for(const[c,d]of cut){if(c>x)out.push([x,Math.min(c,a1)]);x=Math.max(x,d)}if(x<a1)out.push([x,a1]);return out.filter(([p,q])=>q-p>.01)};
 ROOMS.forEach((ROOM,ri)=>{cur=ri;H=ROOM.h;O=[...ROOM.at];D=[...ROOM.dir];Nn=[-D[1],D[0]];
 const pts=[[...O]],views=[],spots=[],L0=labels.length;
 for(const w of ROOM.walls){const T2=w.t||T;wi=ROOM.walls.indexOf(w);
   const p=[...O],n=[...Nn];
-  grp(()=>{let x=w.x0??-T;const e=w.gap||(w.x1??w.len+T);for(const h of w.holes||[]){box(x,0,-T2,h.x-x,H,T2,C.wall,C.top);box(h.x,h.h,-T2,h.w,H-h.h,T2,C.wall,C.top);x=h.x+h.w}box(x,0,-T2,e-x,H,T2,C.wall,C.top)},{p,n,shell:1,ts:w.ts});for(const i of w.furn||[]){grp(()=>items[i.t](i),i.t==='curtain'?{fu:1,p,n}:{fu:1,hi:0});if(i.name)labels.push({fu:1,at:L(i.x+i.w/2,i.h*.7,i.off+i.d),t:i.name,p,n,k:'n'})}grp(()=>{for(const i of w.items||[])if(i.t!=='drain')items[i.t]?.(i)},{p,n,ts:w.ts});for(const i of w.items||[])if(i.t==='drain')grp(()=>items.drain(i),{hi:0}); // floor drain hides with the floor when seen from below
+  grp(()=>{let x=w.x0??-T;const e=w.gap||(w.x1??w.len+T);for(const h of w.holes||[]){box(x,0,-T2,h.x-x,H,T2,C.wall,C.top);box(h.x,h.h,-T2,h.w,H-h.h,T2,C.wall,C.top);x=h.x+h.w}box(x,0,-T2,e-x,H,T2,C.wall,C.top)},{p,n,shell:1,ts:w.ts});for(const i of w.furn||[]){grp(()=>items[i.t](i),i.t==='curtain'?{fu:1,p,n}:{fu:1,hi:0});if(i.name)labels.push({fu:1,at:L(i.x+i.w/2,i.h*.7,i.off+i.d),t:i.name,p,n,k:'n'})}grp(()=>{for(const i of w.items||[])if(i.t!=='drain')items[i.t]?.(i);for(const[a,b]of skirtSpans(w))box(a,0,0,b-a,.10,.015,hex('#3d2f28'))},{p,n,ts:w.ts});for(const i of w.items||[])if(i.t==='drain')grp(()=>items.drain(i),{hi:0}); // floor drain hides with the floor when seen from below
   for(const i of w.items||[])if(i.name)labels.push({at:L(i.x+i.w/2,i.y+i.h*(i.t==='socket'?2.1:.5),i.off?i.off+i.w/2:.22),t:i.name,p,n,k:'n'});
   labels.push({at:L(w.len/2,.2,.1),t:w.name,p,n,k:'n'});
   if(!w.part)grp(()=>{const r=.006;box(0,H+.12-r,0,w.len,2*r,.012,C.line);for(const x of[0,w.len])box(x-r,H+.05,0,2*r,.14,.012,C.line)},{p,n,m:1});
